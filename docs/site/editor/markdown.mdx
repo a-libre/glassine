@@ -5,7 +5,7 @@ description: "What the editor styles as you type, and the keys that write the sy
 icon: "text"
 ---
 
-The file is plain Markdown. The editor shows it styled — headings larger, emphasis in weight, code in a box — but leaves every mark in place, dimmed to the theme's syntax colour, so what you see is what is in the file. There is no rendered mode to fall out of and no hidden formatting; Review, when you want the finished page, is [one key away](/review/review). If you would rather not see the marks at all, [hide them](/editor/formatting#hiding-the-markdown): the file stays the same and the sentence you are writing still shows its syntax.
+The file is plain Markdown. The editor shows it styled — headings larger, emphasis in weight, code in a box — but leaves every mark in place, dimmed to the look's syntax colour, so what you see is what is in the file. There is no rendered mode to fall out of and no hidden formatting; Review, when you want the finished page, is [one key away](/review/review). If you would rather not see the marks at all, [hide them](/editor/formatting#hiding-the-markdown): the file stays the same and the sentence you are writing still shows its syntax.
 
 ## Pasting from elsewhere
 
@@ -25,13 +25,13 @@ More than one line is a block — paragraphs, a list, a table — and a block la
 | `` `code` `` | Inline code in a rounded box |
 | Four spaces or a tab at the start of a line | An indented code line |
 | ` ``` ` or `~~~` fences | A code block; nothing inside it is styled as Markdown |
-| `> quote` | A quote, in the theme's quote colour, with a little room to breathe. Only the lines that start with `>` are the quote; the line after it is a paragraph of its own, here and in Review |
-| `\| a \| b \|` over `\| --- \| --- \|` | A [table](/editor/tables): columns lined up, hairlines for the pipes, the header in bold |
+| `> quote` | A quote, in the look's quote colour, with a little room to breathe. Only the lines that start with `>` are the quote; the line after it is a paragraph of its own, here and in Review |
+| `\| a \| b \|` over `\| --- \| --- \|` | A [table](/editor/tables): a grid with a line at every row and column, the header in bold on a faint fill, the pipes and dashes laid out but not shown |
 | `- item`, `* item`, `+ item` | A bullet |
 | `1. item` or `1) item` | A numbered item |
 | `- [ ] task` and `- [x] task` | A [task](/editor/tasks) with a clickable box. As with any list item, the line after it is a paragraph of its own unless it is indented under the item |
 | `[text](https://…)` | A [link](/editor/links-and-tags); the address steps back, the text is coloured |
-| `![alt](image.png)` | An image reference, styled like a link (the picture appears in Review) |
+| `![alt](image.png)` | An [image](/editor/images): a picture in the library is drawn in place, scaled to the column, with its line under it as a caption. One at a web address reads as a link here and is shown in Review |
 | `https://…` on its own | A bare link, coloured |
 | `#tag` | A [tag](/editor/links-and-tags), collected in the sidebar |
 | `@today`, `@tomorrow`, `@yesterday` | Expand to a [date](/editor/dates), drawn as a capsule |
@@ -57,7 +57,7 @@ The marks go round the words, wherever the selection's edges fell. A selection t
 | ⌘⌥0 | Body text: remove the heading marks |
 | ⌘⇧L | Toggle a task box on the current line |
 
-They are all in the Format menu as well, and on the [bar that appears over a selection](/editor/formatting#the-bar-over-a-selection); the [slash menu](/editor/formatting#the-slash-menu) writes the block-level ones — headings, lists, quotes, code blocks, dividers — from the keyboard without leaving the line.
+They are all in the Format menu as well, and on the [bar that appears over a selection](/editor/formatting#the-bar-over-a-selection); the [slash menu](/editor/formatting#the-slash-menu) writes the block-level ones — headings, lists, quotes, tables, images, code blocks, dividers — from the keyboard without leaving the line.
 
 ## Lists
 

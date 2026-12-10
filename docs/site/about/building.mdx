@@ -33,32 +33,42 @@ The minimum deployment target is macOS 14. It is developed on macOS 26 and 27 wi
 
 ```
 Sources/Glassine/
-  App/        GlassineApp (scenes, menus, the key monitor), AppState, Settings, Theme
-  Library/    Library (folder scanning and file operations), Document (autosave, renaming)
+  App/        GlassineApp (scenes, menus, the key monitor), AppState, Settings, Theme,
+              Look (a theme and a backdrop as one), Pages (the open pages)
+  Library/    Library (folder scanning and file operations), Document (autosave, renaming),
+              GitHubSync
   Editor/     GlassineTextView (smooth caret, layout, typewriter, focus, motion),
-              MarkdownStyler, StyleConfig, DateToken (the layout manager), TaskReorder
-  UI/         ContentView, SidebarView, GalleryView, DailyTimelineView, ReviewView,
-              SettingsView, ShortcutSheet, Overlays, GlassBackground
-  Support/    Distribution (sandbox / App Store differences), DailyNotes, Shelf,
-              ScreenshotMode (the app photographs itself for the store), small extensions
+              MarkdownStyler, Emphasis (how * and _ pair), StyleConfig, DateToken (the
+              layout manager), MarkdownTable, ImageEmbed, PasteMarkdown, Formatting (the
+              bar over a selection and the slash menu), TaskReorder, MarkdownHTML (the
+              page Review shows)
+  UI/         ContentView, SidebarView, SidebarCalendar, GalleryView, DailyTimelineView,
+              PageCarouselView, ReviewView, SettingsView, ShortcutSheet, Overlays, TourView,
+              Glass (one recipe for every card), Backdrop and GlassBackground, Chrome (the
+              interface's type and measures, in one place)
+  Support/    Distribution (sandbox / App Store differences), DailyNotes, Shelf, Updater,
+              PDFExporter, DemoLibrary, MainThreadWatchdog, ScreenshotMode (the app
+              photographs itself), small extensions
 Resources/    Info.plist, the icon (make_icon.py draws it), entitlements per flavor, the wordmark
 docs/
   appstore/   The store listing, a showcase library, and the script that takes the screenshots
   screenshots/ The pictures the README uses
   site/       This site
-site/         glassine.ink, the one-page front door (static HTML on Vercel; vercel.json holds the redirects)
-build.sh      Assembles and signs Glassine.app (--appstore for the sandboxed flavor)
+site/         glassine.ink, the one-page front door (static HTML on Vercel; vercel.json holds the
+              redirects), the update feed, and screenshots.sh, which takes the pictures
+tests/        Checks that need no one at the Mac — see Debugging, below
+build.sh      Assembles and signs Glassine.app (--appstore for the sandboxed flavor, --demo for Glassine Demo)
 release.sh    Notarized .dmg for direct download
 appstore.sh   Signed .pkg for the Mac App Store
 ```
 
 ## Two flavors
 
-`./build.sh --appstore` compiles with `APPSTORE` set, which turns on the App Sandbox, gives the app its own iCloud container instead of direct access to iCloud Drive, remembers chosen folders with security-scoped bookmarks, and leaves out the GitHub update check. `Support/Distribution.swift` is where the differences are decided at run time. [RELEASING.md](https://github.com/a-libre/glassine/blob/main/RELEASING.md) in the repository has the whole pipeline for both — certificates, notarization, the store package.
+`./build.sh --appstore` compiles with `APPSTORE` set, which turns on the App Sandbox, gives the app its own iCloud container instead of direct access to iCloud Drive, remembers chosen folders with security-scoped bookmarks, and leaves out Sparkle and the update check, since the store is its updater. `Support/Distribution.swift` is where the differences are decided at run time. [RELEASING.md](https://github.com/a-libre/glassine/blob/main/RELEASING.md) in the repository has the whole pipeline for both — certificates, notarization, the store package.
 
 ## A demonstration copy
 
-`./build.sh --demo --install` makes and installs *Glassine Demo.app* beside Glassine: the same app compiled with `DEMO` set, under an identifier of its own (`com.alexlibre.glassine.demo`), so its settings, window, themes and library are its own and the real library is never in view. Its library is the showcase of the store pictures — `docs/appstore/library`, copied into the bundle — written into `~/Library/Application Support/Glassine Demo/Library` on the first launch with the daily notes dated from today, so the Timelapse and the gallery look lived-in on any day. It has no updater and is not registered as an editor of Markdown files, so Finder's Open With still lists Glassine once. The menu bar says Glassine; Finder and the Dock say Glassine Demo.
+`./build.sh --demo --install` makes and installs *Glassine Demo.app* beside Glassine: the same app compiled with `DEMO` set, under an identifier of its own (`com.alexlibre.glassine.demo`), so its settings, window, looks and library are its own and the real library is never in view. Its library is the showcase of the store pictures — `docs/appstore/library`, copied into the bundle — written into `~/Library/Application Support/Glassine Demo/Library` on the first launch with the daily notes dated from today, so the Timelapse and the gallery look lived-in on any day. It has no updater and is not registered as an editor of Markdown files, so Finder's Open With still lists Glassine once. The menu bar says Glassine; Finder and the Dock say Glassine Demo.
 
 Two items in its Help menu: **Reset Demo Library** writes the pages fresh (what was there goes to the Trash), and **Window at 1440 × 900** sets the window to the store's picture size, 2880 × 1800 pixels on a Retina display. Add pages to `docs/appstore/library` to have them in the demo: a daily note is `Daily/N.md` for N days ago with `{{DATE}}` for its title, and `{{TOKEN}}` or `{{TOKEN-3}}` anywhere is today, or three days ago, written as a date token.
 

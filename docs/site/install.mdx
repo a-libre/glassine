@@ -10,13 +10,13 @@ Glassine needs macOS 14 (Sonoma) or later. There is one app, built two ways: a s
 
 The App Store listing is called **Glassine Writer** — the name "Glassine" alone was already reserved there. The app itself, its window, its icon and its files are all still Glassine.
 
-[**Glassine Writer** on the Mac App Store](https://apps.apple.com/us/app/glassine-writer/id6808032066?mt=12) — free; the store updates it. The store has version 0.2.3; what came after it in the direct download (the settings, sync with GitHub, the rule fix) follows in the next store build.
+[**Glassine Writer** on the Mac App Store](https://apps.apple.com/us/app/glassine-writer/id6808032066?mt=12) — free; the store updates it. A new version reaches the store a little after the direct download, since each store build waits for Apple's review.
 
 ## Direct download
 
 [**Glassine.dmg**](https://github.com/a-libre/glassine/releases/latest/download/Glassine.dmg) — notarized, signed with a Developer ID, so it opens without a warning. Open it and drag Glassine to Applications. Every version is under [Releases](https://github.com/a-libre/glassine/releases) on GitHub.
 
-The direct version updates itself: once a day it checks a feed at glassine.ink, and when there is a newer version it says so, downloads it, verifies its signature and installs it in place, relaunching into the new one. Help → Check for Updates… asks now; Settings → General turns the daily check off.
+The direct version updates itself: once a day it checks a feed at glassine.ink, and when there is a newer version it says so, downloads it, verifies its signature and installs it in place, relaunching into the new one. Help → Check for Updates… asks now; Settings → About turns the daily check off.
 
 ## Build from source
 
@@ -48,7 +48,7 @@ Other options: `./build.sh` builds into `build/Glassine.app` without installing,
 
 macOS asks whether Glassine may reach files in iCloud Drive; the prompt says what for — the Glassine folder, read to list your documents and written to as you type. Say yes; that is where the library lives. A **Glassine** folder appears at the top level of iCloud Drive with a welcome document inside it, and you are in the editor.
 
-The App Store version cannot read iCloud Drive directly, so it keeps its documents in an iCloud folder of its own. Finder shows that folder as **Glassine** in iCloud Drive as well, with the app's icon. If you would rather it used the same folder as the direct version, or any other folder, point it there under Settings → General; the permission is remembered.
+The App Store version cannot read iCloud Drive directly, so it keeps its documents in an iCloud folder of its own. Finder shows that folder as **Glassine** in iCloud Drive as well, with the app's icon. If you would rather it used the same folder as the direct version, or any other folder, point it there under Settings → Library; the permission is remembered.
 
 <Note>
 If iCloud Drive is turned off on the Mac, documents stay local. Everything else works.
