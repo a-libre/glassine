@@ -232,14 +232,14 @@ The full manual — every feature, setting, key and small delight — is at **[d
 Sources/Glassine/
   App/        GlassineApp (scenes, menus), AppState, Settings, Theme, Look (a theme and a backdrop as one)
   Library/    Library (iCloud folder scanning + file operations), Document (autosave, renaming)
-  Editor/     GlassineTextView (smooth caret, layout, typewriter, focus), MarkdownStyler, StyleConfig, EditorView bridge
-  UI/         ContentView, SidebarView, EditorContainerView, SettingsView, GlassBackground
+  Editor/     GlassineTextView (smooth caret, layout, typewriter, focus), MarkdownStyler, Emphasis (how * and _ pair), StyleConfig, EditorView bridge
+  UI/         ContentView, SidebarView, EditorContainerView, SettingsView, GlassBackground, Chrome (the interface's type and measures, in one place)
   Support/    Distribution (sandbox / App Store differences), ScreenshotMode (the app photographs itself for the store), HexColor, small extensions
 Resources/    Info.plist, icon (make_icon.py draws it), entitlements for each build flavor
 docs/appstore/  the store listing, a showcase library, and the script that takes the screenshots
 docs/site/    the documentation site (Mintlify): docs.json plus one .mdx per page
 site/         glassine.ink, the one-page site (static HTML, served by Vercel; vercel.json holds the redirects; api/appcast.js serves feed/appcast.xml and counts the update checks; screenshots.sh takes its pictures, the README's and the manual's)
-tests/        synctest.sh (the merge, with no network), shot-views.sh (the Timelapse in both scopes, a day's wall, the fanned pages, Settings → Look, the tour's steps), compare-shots.sh (the same pictures from two builds, compared), shot-sidebar.sh (the calendar and a row carried through the tree, on a temp library), shot-toggle.sh (the sidebar shown and hidden in quick succession over a long document), shot-review.sh (one document in every Review style, both themes, and contact sheets of them), shot-images.sh (a picture on the page, pasted, hidden-syntax, on a card and in Review; pasteboard-image.swift puts one on the clipboard), ioscheck.sh (does the shared code still compile for iOS?)
+tests/        synctest.sh (the merge, with no network), shot-views.sh (the Timelapse in both scopes, a day's wall, the fanned pages, Settings → Look, the tour's steps), compare-shots.sh (the same pictures from two builds, compared), shot-sidebar.sh (the calendar and a row carried through the tree, on a temp library), shot-toggle.sh (the sidebar shown and hidden in quick succession over a long document), shot-review.sh (one document in every Review style, both themes, and contact sheets of them), shot-images.sh (a picture on the page, pasted, hidden-syntax, on a card and in Review; pasteboard-image.swift puts one on the clipboard), ioscheck.sh (does the shared code still compile for iOS?), emphasis.sh (the pairing of * and _, with no app), marks.sh (⌘B, ⌘I and the other inline marks, driven through the app over a page of selections)
 build.sh      assembles and signs Glassine.app (--appstore for the sandboxed flavor, --demo for Glassine Demo.app: sample pages for a library, for pictures and recordings)
 release.sh    notarized .dmg for direct download;  appstore.sh  signed .pkg for the Mac App Store
 ```

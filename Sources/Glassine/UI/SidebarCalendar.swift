@@ -61,7 +61,7 @@ struct SidebarCalendar: View {
                             go(to: 0)
                         } label: {
                             Text("today")
-                                .font(.system(size: 10.5, weight: .medium))
+                                .font(Chrome.detail)
                                 .foregroundStyle(theme.accent.color)
                                 .padding(.horizontal, 5)
                                 .frame(height: 20)
@@ -152,7 +152,7 @@ struct SidebarCalendar: View {
         }
         .frame(maxWidth: Self.cellCap * 7 + Self.gap * 6)
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 10)
     }
 
     private var weekdayRow: some View {
@@ -161,8 +161,8 @@ struct SidebarCalendar: View {
         return HStack(spacing: Self.gap) {
             ForEach(0..<7, id: \.self) { i in
                 Text(symbols[(first + i) % 7])
-                    .font(.system(size: 9.5, weight: .medium))
-                    .opacity(0.35)
+                    .font(Chrome.text(10))
+                    .opacity(0.4)
                     .frame(maxWidth: .infinity)
             }
         }
@@ -254,14 +254,15 @@ private struct DayCell: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 5, style: .continuous)
+            RoundedRectangle(cornerRadius: 6.5, style: .continuous)
                 .fill(fill)
             if isToday || isOpen {
-                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                RoundedRectangle(cornerRadius: 6.5, style: .continuous)
                     .strokeBorder(isToday ? theme.accent.color.opacity(0.9) : theme.text.color.opacity(0.45), lineWidth: 1)
             }
             Text("\(day)")
-                .font(.system(size: 10.5, weight: hasNote || isToday ? .medium : .regular, design: .rounded))
+                .font(Chrome.text(11, hasNote || isToday ? .medium : .regular))
+                .monospacedDigit()
                 .foregroundStyle(digit)
             if others > 0 {
                 Circle()

@@ -45,6 +45,18 @@ A table reads as a table, whatever the font.
 
 And a line after it.
 DOC
+cat > "$LIB/Emphasis.md" <<'DOC'
+# Emphasis
+
+***Both at once***, then *an italic line with **one bold word** in it*, and **a bold one with *italics* inside**. Underscores too: _italic_, __bold__, ___both___.
+
+Left alone: 2*3*4, snake_case_name, a **bold not finished*, *spaced out *, and https://example.com/_private_/page.
+
+- *A list item, in italics*
+- [ ] **A task, in bold**
+
+> A quote with a **bold** word and `code with *stars* in it`.
+DOC
 mkdir -p "$T"; : > "$T/log.txt"
 shoot() {
   local name=$1 hide=$2 caret=$3; shift 3
@@ -75,6 +87,10 @@ case "${1:-all}" in
   caret) sh=$2; EXTRA_JSON='"caretShape":"'$sh'","caretBlink":"none","caretWidth":4,' shoot "syntax-caret-$sh" false 40 -glassine.shootSelect 40,0 ;;
   trash) EXTRA_JSON='"sidebarVisible":true,' shoot syntax-trash true 40 -glassine.launchView trash ;;
   table) DOC=Table.md shoot syntax-table false 60 ;;
+  # Bold and italic, one inside the other, and what is left alone: with the marks hidden, shown, and in Review.
+  emphasis) DOC=Emphasis.md shoot syntax-emphasis true 0 ;;
+  emphasisshown) DOC=Emphasis.md shoot syntax-emphasis-shown false 0 ;;
+  emphasisreview) DOC=Emphasis.md EXTRA_JSON='"reviewStyle":"bookDark",' shoot syntax-emphasis-review false 0 -glassine.launchView review -glassine.shootDelay 7 ;;
   tour) n=${2:-0}; EXTRA_JSON='"sidebarVisible":true,' shoot "syntax-tour-$n" true 40 -glassine.launchView tour -glassine.tourStep "$n" -glassine.shootDelay 4 ;;
   tourall) for n in 0 1 2 3 4 5 6 7; do EXTRA_JSON='"sidebarVisible":true,' shoot "syntax-tour-$n" true 40 -glassine.launchView tour -glassine.tourStep "$n" -glassine.shootDelay 4; done ;;
   carousel) EXTRA_JSON='"sidebarVisible":true,' shoot syntax-carousel true 40 -glassine.launchView carousel -glassine.shootDelay 5 ;;

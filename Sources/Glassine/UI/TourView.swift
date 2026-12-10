@@ -78,7 +78,7 @@ struct TourView: View {
                 keyHint("⇧⇥", "back")
                 Spacer()
                 Text("\(step.rawValue + 1) of \(TourStep.allCases.count)")
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                    .font(Chrome.text(10, .medium))
                     .opacity(0.35)
                     .contentTransition(.numericText())
             }
@@ -117,11 +117,11 @@ struct TourView: View {
     private func keyHint(_ keys: String, _ what: String) -> some View {
         HStack(spacing: 5) {
             Text(keys)
-                .font(.system(size: 9.5, weight: .medium, design: .rounded))
+                .font(Chrome.text(9.5, .medium))
                 .padding(.horizontal, 4)
                 .frame(height: 15)
                 .background(RoundedRectangle(cornerRadius: 3.5).fill(theme.text.color.opacity(0.1)))
-            Text(what).font(.system(size: 10.5))
+            Text(what).font(Chrome.text(10.5))
         }
         .opacity(0.45)
     }
@@ -145,17 +145,17 @@ struct TourView: View {
                     Image(nsImage: image).renderingMode(.template).resizable().interpolation(.high)
                         .scaledToFit().frame(height: 26).foregroundStyle(theme.text.color).opacity(0.9)
                 } else {
-                    Text("glassine").font(.system(size: 26, weight: .semibold, design: .rounded))
+                    Text("glassine").font(Chrome.title(28))
                 }
             }
             .settle(0)
             VStack(alignment: .leading, spacing: 5) {
                 Text("Ten keys. About a minute.")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(Chrome.title(17))
                     .foregroundStyle(theme.headingColor.asColor)
                     .settle(1)
                 Text("Nothing to read — each step asks for one key, and the page does the rest.")
-                    .font(.system(size: 11.5))
+                    .font(Chrome.text(12))
                     .opacity(0.6)
                     .fixedSize(horizontal: false, vertical: true)
                     .settle(2)
@@ -182,7 +182,7 @@ struct TourView: View {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 8) {
                     Text(tour.phase == .done ? step.praise : step.ask)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(Chrome.title(17))
                         .foregroundStyle(theme.headingColor.asColor)
                         .contentTransition(.opacity)
                     if tour.phase == .done {
@@ -191,7 +191,7 @@ struct TourView: View {
                     }
                 }
                 Text(tour.phase == .done ? step.note : step.hint)
-                    .font(.system(size: 11.5))
+                    .font(Chrome.text(12))
                     .opacity(0.6)
                     .fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.opacity)
@@ -210,7 +210,7 @@ struct TourView: View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Text(tour.phase == .done ? "That's the look." : "Pick a look.")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(Chrome.title(17))
                     .foregroundStyle(theme.headingColor.asColor)
                     .contentTransition(.opacity)
                 if tour.phase == .done {
@@ -220,7 +220,7 @@ struct TourView: View {
                 Text(tour.phase == .done
                      ? "Settings → Look has the rest: your own colours, the type, the caret."
                      : "← → to try them · ↩ to keep one")
-                    .font(.system(size: 11))
+                    .font(Chrome.detail)
                     .opacity(0.55)
                     .contentTransition(.opacity)
             }
@@ -236,11 +236,11 @@ struct TourView: View {
             .animation(.easeOut(duration: 0.2), value: tour.phase)
             HStack {
                 Text(looks[min(tour.lookIndex, looks.count - 1)].name)
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .font(Chrome.text(12, .medium))
                     .foregroundStyle(theme.accent.color)
                     .contentTransition(.opacity)
                 Text(looks[min(tour.lookIndex, looks.count - 1)].blurb)
-                    .font(.system(size: 11))
+                    .font(Chrome.detail)
                     .opacity(0.5)
                     .lineLimit(1)
                     .contentTransition(.opacity)
@@ -253,7 +253,7 @@ struct TourView: View {
     private var done: some View {
         HStack(alignment: .center, spacing: 18) {
             Text("Write something.")
-                .font(.system(size: 22, weight: .semibold, design: .rounded))
+                .font(Chrome.title(25))
                 .foregroundStyle(theme.headingColor.asColor)
                 .settle(0)
             VStack(alignment: .leading, spacing: 4) {
@@ -279,9 +279,9 @@ struct TourView: View {
 
     private func remember(_ k: String, _ what: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(k).font(.system(size: 11, weight: .semibold, design: .rounded)).foregroundStyle(theme.accent.color)
+            Text(k).font(Chrome.text(11.5, .medium)).foregroundStyle(theme.accent.color)
                 .frame(width: 30, alignment: .trailing)
-            Text(what).font(.system(size: 11.5)).opacity(0.75)
+            Text(what).font(Chrome.text(12)).opacity(0.75)
         }
     }
 }
@@ -610,7 +610,7 @@ struct Keycap: View {
 
     var body: some View {
         Text(label)
-            .font(.system(size: small ? 10 : (label.count > 1 ? 12 : 15), weight: .medium, design: .rounded))
+            .font(Chrome.text(small ? 10 : (label.count > 1 ? 12 : 15), .medium))
             .foregroundStyle(lit ? theme.accent.color : theme.text.color.opacity(0.85))
             .frame(minWidth: small ? 18 : 34)
             .frame(height: small ? 18 : 34)
@@ -718,7 +718,7 @@ struct LookMini: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
-                    Text("Aa").font(.system(size: 9, weight: .semibold, design: .serif)).foregroundStyle(Color(nsColor: theme.headingColor))
+                    Text("Aa").font(Chrome.title(9, .semibold)).foregroundStyle(Color(nsColor: theme.headingColor))
                     Spacer(minLength: 0)
                     Circle().fill(theme.accent.color).frame(width: 4, height: 4)
                 }

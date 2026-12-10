@@ -35,10 +35,8 @@ struct SettingsPanel<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let title {
-                Text(title.uppercased())
-                    .font(.system(size: 10.5, weight: .semibold))
-                    .kerning(0.6)
-                    .opacity(0.45)
+                Text(title)
+                    .chromeLabel()
                     .padding(.leading, 4)
             }
             VStack(spacing: 0) { content() }
@@ -84,10 +82,10 @@ struct SettingRow<Control: View>: View {
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(size: 13))
+                Text(title).font(Chrome.row)
                 if let caption {
                     Text(caption)
-                        .font(.system(size: 11))
+                        .font(Chrome.detail)
                         .opacity(0.55)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -106,9 +104,9 @@ struct SettingRow<Control: View>: View {
             }
             control()
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 13)
         .padding(.vertical, 8)
-        .frame(minHeight: 38)
+        .frame(minHeight: 40)
         .background(
             RoundedRectangle(cornerRadius: 7, style: .continuous)
                 .fill(theme.accent.color.opacity(searching && matches ? 0.14 : 0))
@@ -199,7 +197,7 @@ struct GlassSlider: View {
             .animation(.easeOut(duration: 0.12), value: hovering)
 
             Text(String(format: format, value * scale))
-                .font(.system(size: 11, weight: .medium, design: .monospaced))
+                .font(Chrome.mono(11, .medium))
                 .opacity(0.6)
                 .frame(width: 54, alignment: .trailing)
                 .contentTransition(.numericText())
@@ -208,8 +206,8 @@ struct GlassSlider: View {
     }
 }
 
-/// A row of choices in one capsule; the chosen one carries a pill of the
-/// accent that slides between them.
+/// A row of choices on one soft ground; the chosen one carries a plate of
+/// the accent that slides between them.
 struct PillPicker<T: Hashable>: View {
     let theme: Theme
     @Binding var selection: T
@@ -226,32 +224,32 @@ struct PillPicker<T: Hashable>: View {
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.82)) { selection = option }
                 } label: {
                     Text(label(option))
-                        .font(.system(size: 11.5, weight: .medium))
+                        .font(Chrome.text(12))
                         .padding(.horizontal, 10)
-                        .frame(height: 22)
+                        .frame(height: 23)
                         .background {
                             if picked {
-                                Capsule().fill(theme.accent.color.opacity(theme.isDark ? 0.28 : 0.2))
+                                Chrome.control(6).fill(theme.accent.color.opacity(theme.isDark ? 0.28 : 0.2))
                                     .matchedGeometryEffect(id: "pill", in: ns)
                             }
                         }
-                        .contentShape(Capsule())
+                        .contentShape(Chrome.control(6))
                 }
                 .buttonStyle(.plain)
                 .opacity(picked ? 1 : 0.6)
             }
         }
         .padding(2)
-        .background(Capsule().fill(theme.text.color.opacity(theme.isDark ? 0.07 : 0.05)))
+        .background(Chrome.control().fill(theme.text.color.opacity(theme.isDark ? 0.07 : 0.05)))
     }
 }
 
-/// A small capsule button in the theme's colours; `prominent` fills it with
-/// the accent.
+/// A small button in the theme's colours, a soft rectangle; `prominent`
+/// fills it with the accent.
 struct GlassButtonStyle: ButtonStyle {
     let theme: Theme
     var prominent: Bool = false
-    /// A prominent capsule for something that takes a thing away: the same
+    /// A prominent button for something that takes a thing away: the same
     /// shape in a muted red, so the one button that cannot be undone by Esc
     /// is told apart from the rest.
     var destructive: Bool = false
@@ -270,12 +268,12 @@ struct GlassButtonStyle: ButtonStyle {
 
         var body: some View {
             label()
-                .font(.system(size: 11.5, weight: .medium))
-                .padding(.horizontal, 10)
-                .frame(height: 24)
-                .background(Capsule().fill(fill))
-                .overlay(Capsule().strokeBorder(theme.text.color.opacity(prominent ? 0 : 0.1), lineWidth: 1))
-                .contentShape(Capsule())
+                .font(Chrome.text(12.5, .medium))
+                .padding(.horizontal, 11)
+                .frame(height: 26)
+                .background(Chrome.control().fill(fill))
+                .overlay(Chrome.control().strokeBorder(theme.text.color.opacity(prominent ? 0 : 0.1), lineWidth: 1))
+                .contentShape(Chrome.control())
                 .onHover { hovering = $0 }
                 .animation(.easeOut(duration: 0.12), value: hovering)
         }
@@ -293,7 +291,7 @@ struct GlassButtonStyle: ButtonStyle {
 }
 
 /// A menu that looks like the rest of the card: the current choice in a
-/// capsule with a small chevron.
+/// soft rectangle with a small chevron.
 struct GlassMenu<Label: View, Content: View>: View {
     let theme: Theme
     @ViewBuilder let label: () -> Label
@@ -312,7 +310,7 @@ struct GlassMenu<Label: View, Content: View>: View {
     }
 }
 
-/// The capsule a GlassMenu's label sits in, with the chevron after it.
+/// The ground a GlassMenu's label sits on, with the chevron after it.
 struct GlassMenuButtonStyle: ButtonStyle {
     let theme: Theme
 
@@ -329,17 +327,17 @@ struct GlassMenuButtonStyle: ButtonStyle {
         var body: some View {
             HStack(spacing: 6) {
                 label()
-                    .font(.system(size: 12))
+                    .font(Chrome.text(12.5))
                 Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(.system(size: 9, weight: .medium))
                     .opacity(0.5)
             }
-            .padding(.leading, 10)
+            .padding(.leading, 11)
             .padding(.trailing, 8)
-            .frame(height: 24)
-            .background(Capsule().fill(theme.text.color.opacity(pressed ? 0.14 : (hovering ? 0.11 : 0.07))))
-            .overlay(Capsule().strokeBorder(theme.text.color.opacity(0.1), lineWidth: 1))
-            .contentShape(Capsule())
+            .frame(height: 26)
+            .background(Chrome.control().fill(theme.text.color.opacity(pressed ? 0.14 : (hovering ? 0.11 : 0.07))))
+            .overlay(Chrome.control().strokeBorder(theme.text.color.opacity(0.1), lineWidth: 1))
+            .contentShape(Chrome.control())
             .onHover { hovering = $0 }
             .animation(.easeOut(duration: 0.12), value: hovering)
         }
@@ -362,7 +360,7 @@ struct ColourCell: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Text(title).font(.system(size: 12.5))
+            Text(title).font(Chrome.text(13))
             Spacer(minLength: 6)
             ColorPicker("", selection: $color, supportsOpacity: supportsOpacity)
                 .labelsHidden()
@@ -461,7 +459,7 @@ struct LookTile: View {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(alignment: .top) {
                             Text("Aa")
-                                .font(.system(size: 13, weight: .semibold, design: .serif))
+                                .font(Chrome.title(13, .semibold))
                                 .foregroundStyle(Color(nsColor: theme.headingColor))
                             Spacer(minLength: 0)
                             Circle().fill(theme.accent.color).frame(width: 6, height: 6).padding(.top, 2)
@@ -489,7 +487,7 @@ struct LookTile: View {
                 )
                 .scaleEffect(hovering && !selected ? 1.02 : 1)
                 Text(look.name)
-                    .font(.system(size: 11.5, weight: selected ? .medium : .regular))
+                    .font(Chrome.text(12, selected ? .medium : .regular))
                     .lineLimit(1)
                     .opacity(selected ? 1 : 0.65)
             }

@@ -181,7 +181,7 @@ struct DailyTimelineView: View {
                 Text(scope == .notes
                      ? "Daily notes collect here — today in front, earlier days up the corridor."
                      : "Every day you write collects here — today in front, earlier days up the corridor.")
-                    .font(.system(size: 12))
+                    .font(Chrome.text(12))
                     .opacity(0.45)
                     .position(x: size.width / 2, y: frontY - 180)
             }
@@ -319,10 +319,11 @@ struct DailyTimelineView: View {
     private func header(count: Int) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text("Timelapse")
-                .font(.system(size: 22, weight: .semibold, design: .rounded))
+                .font(Chrome.title(25))
             if count > 0 {
                 Text("\(count)")
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .font(Chrome.text(13))
+                    .monospacedDigit()
                     .opacity(0.4)
                     .contentTransition(.numericText())
             }
@@ -333,8 +334,8 @@ struct DailyTimelineView: View {
                 .padding(.leading, 6)
                 .help("What each day holds: its note alone, or everything written that day (⇥ switches).")
             Text(scope == .notes ? "↑ walks back · ⇥ everything" : "↑ walks back · ⇥ notes alone")
-                .font(.system(size: 11))
-                .opacity(0.3)
+                .font(Chrome.detail)
+                .opacity(0.32)
                 .padding(.leading, 4)
                 .contentTransition(.opacity)
         }
@@ -351,12 +352,12 @@ struct DailyTimelineView: View {
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(theme.accent.color)
                 Text(day.isToday ? "Start today's note" : "Start the day's note")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(Chrome.row)
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 if day.isToday {
                     Text("⌘D")
-                        .font(.system(size: 11))
+                        .font(Chrome.text(11))
                         .opacity(0.35)
                 }
             }
@@ -382,10 +383,10 @@ struct DailyTimelineView: View {
         } label: {
             VStack(spacing: 4) {
                 Text("+\(count)")
-                    .font(.system(size: 17, weight: .semibold, design: .rounded))
+                    .font(Chrome.title(19))
                     .foregroundStyle(theme.headingColor.asColor)
                 Text("more")
-                    .font(.system(size: 10.5))
+                    .font(Chrome.text(10.5))
                     .opacity(0.5)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -405,9 +406,9 @@ struct DailyTimelineView: View {
 
     private func label(for date: Date) -> String {
         let cal = Calendar.current
-        if cal.isDateInToday(date) { return "TODAY" }
-        if cal.isDateInYesterday(date) { return "YESTERDAY" }
-        return DailyTimelineView.shortFormatter.string(from: date).uppercased()
+        if cal.isDateInToday(date) { return "Today" }
+        if cal.isDateInYesterday(date) { return "Yesterday" }
+        return DailyTimelineView.shortFormatter.string(from: date)
     }
 }
 
@@ -425,11 +426,11 @@ private struct DayLabel: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Text(text)
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
-                    .tracking(0.4)
+                    .font(Chrome.text(12, .medium))
                 if count > 1 {
                     Text("\(count)")
-                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                        .font(Chrome.text(11))
+                        .monospacedDigit()
                         .opacity(0.6)
                 }
                 Image(systemName: "arrow.up.right")

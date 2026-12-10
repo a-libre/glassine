@@ -70,13 +70,13 @@ struct GalleryView: View {
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(theme.accent.color)
                     Text(note == nil ? "Start the day's note" : "The day's note")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(Chrome.text(12.5))
                 }
                 .padding(.horizontal, 11)
                 .frame(height: 28)
-                .background(Capsule().fill(theme.text.color.opacity(theme.isDark ? 0.07 : 0.05)))
-                .overlay(Capsule().strokeBorder(theme.accent.color.opacity(note == nil ? 0.4 : 0), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
-                .contentShape(Capsule())
+                .background(Chrome.control().fill(theme.text.color.opacity(theme.isDark ? 0.07 : 0.05)))
+                .overlay(Chrome.control().strokeBorder(theme.accent.color.opacity(note == nil ? 0.4 : 0), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                .contentShape(Chrome.control())
             }
             .buttonStyle(.plain)
             .help(note == nil ? "A note for \(GalleryView.dayName(day)), in the Daily folder" : "Open the note for \(GalleryView.dayName(day))")
@@ -276,7 +276,7 @@ struct GalleryView: View {
                 state.newDocument()
             } label: {
                 Image(systemName: "plus")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 13, weight: .medium))
                     .frame(width: 30, height: 30)
                     .background(Circle().fill(theme.text.color.opacity(0.08)))
                     .contentShape(Circle())
@@ -285,10 +285,11 @@ struct GalleryView: View {
             .help("New Document (⌘N)")
 
             Text(headerTitle)
-                .font(.system(size: 22, weight: .semibold, design: .rounded))
+                .font(Chrome.title(25))
                 .contentTransition(.opacity)
             Text("\(documents.count)")
-                .font(.system(size: 13, weight: .medium, design: .rounded))
+                .font(Chrome.text(13))
+                .monospacedDigit()
                 .opacity(0.4)
                 .contentTransition(.numericText())
             if state.tagFilter != nil || state.dayFilter != nil {
@@ -315,7 +316,7 @@ struct GalleryView: View {
                 .opacity(0.45)
             TextField("Search", text: $state.searchText)
                 .textFieldStyle(.plain)
-                .font(.system(size: 12.5))
+                .font(Chrome.text(13))
                 .focused($searchFocused)
                 .onSubmit {
                     if let doc = nav.selectedDocument ?? state.filteredDocuments?.first { state.open(doc) }
@@ -329,13 +330,14 @@ struct GalleryView: View {
                 .buttonStyle(.plain)
             } else if !searchFocused {
                 Text("⌘F")
-                    .font(.system(size: 10.5))
+                    .font(Chrome.detail)
                     .opacity(0.3)
             }
         }
-        .padding(.horizontal, 9)
-        .frame(width: 210, height: 28)
-        .background(Capsule().fill(theme.text.color.opacity(theme.isDark ? 0.07 : 0.05)))
+        .padding(.horizontal, 10)
+        .frame(width: 220, height: 30)
+        .background(Chrome.control(Chrome.fieldRadius).fill(theme.text.color.opacity(theme.isDark ? 0.06 : 0.045)))
+        .overlay(Chrome.control(Chrome.fieldRadius).strokeBorder(theme.text.color.opacity(0.06), lineWidth: 1))
         .background(GeometryReader { g in
             Color.clear.preference(key: SearchFieldFrameKey.self, value: g.frame(in: .named("glassineRoot")))
         })
@@ -352,8 +354,8 @@ struct GalleryView: View {
             Text(state.dayFilter != nil && state.searchText.isEmpty && state.tagFilter == nil
                  ? "Nothing written that day"
                  : (state.filteredDocuments != nil ? "Nothing matches" : "No documents yet"))
-                .font(.system(size: 14, weight: .medium, design: .rounded))
-                .opacity(0.6)
+                .font(Chrome.title(18))
+                .opacity(0.7)
             if state.filteredDocuments == nil {
                 Button("New Document  ⌘N") { state.newDocument() }
                     .buttonStyle(GlassButtonStyle(theme: theme, prominent: true))
@@ -1080,7 +1082,7 @@ struct GalleryCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 6) {
                 Text(doc.title)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(Chrome.text(15, .semibold))
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                     .foregroundStyle(theme.headingColor.asColor)
@@ -1096,7 +1098,7 @@ struct GalleryCard: View {
             if lines.isEmpty {
                 if doc.contentLoaded {
                     Text("Empty")
-                        .font(.system(size: 11))
+                        .font(Chrome.text(11))
                         .italic()
                         .opacity(0.35)
                 }
@@ -1154,8 +1156,8 @@ struct GalleryCard: View {
         .overlay(alignment: .bottomTrailing) {
             if (lit || isSelected) && !carried {
                 Text(caption)
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
-                    .opacity(0.45)
+                    .font(Chrome.text(10.5))
+                    .opacity(0.5)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(Capsule().fill(theme.tint.color.opacity(0.85)))

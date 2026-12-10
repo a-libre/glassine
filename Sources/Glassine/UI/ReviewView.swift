@@ -111,7 +111,7 @@ struct ReviewView: View {
             } label: {
                 HStack(spacing: 5) {
                     Image(systemName: "eyeglasses").font(.system(size: 11, weight: .semibold))
-                    Text("Review · \(style.label)").font(.system(size: 12, weight: .medium))
+                    Text("Review · \(style.label)").font(Chrome.text(12.5))
                     Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).opacity(0.6)
                 }
                 .padding(.horizontal, 10)

@@ -82,5 +82,14 @@ case "${1:-all}" in
   # The wall by name, sorted so the cards' places are known; then a card carried to another place on it: DRAG=x1,y1,x2,y2 in window points. The log says the order before and after.
   wall) EXTRA_JSON='"sortDocumentsBy":"name",' DELAY=${DELAY:-4} shoot views-wall -glassine.shootScript "0.4:gallery;${WALL_SCRIPT:-}" "${@:2}"; grep -E "order|wall drag|gallery" "$T/log.txt" | tail -6 ;;
   walldrag) EXTRA_JSON='"sortDocumentsBy":"name",' DELAY=${DELAY:-4.5} shoot views-walldrag -glassine.shootScript "0.4:gallery;1.4:order;1.6:drag:${DRAG:-420,230,760,230};3.4:order" "${@:2}"; grep -E "order|wall drag" "$T/log.txt" | tail -4 ;;
+  # The cards that come up over the page: the command bar, the shortcut sheet, a prompt with a field, search.
+  commandbar) shoot views-commandbar -glassine.shootScript "0.6:commandbar" ;;
+  shortcuts) shoot views-shortcuts -glassine.shootScript "0.6:shortcuts" ;;
+  prompt) shoot views-prompt -glassine.shootScript "0.6:newfolder" ;;
+  search) DELAY=5 shoot views-search -glassine.shootScript "0.4:gallery;1.2:search:fog" ;;
+  # A row of the sidebar under the pointer, for the key's hint beside its name.
+  hover) EXTRA_JSON='"expandedFolders":["*documents"],"sortDocumentsBy":"name",' shoot views-hover -glassine.shootScript "1.0:hover:120,137;1.3:hover:122,137" ;;
+  # The chrome set in another face, beside its own: FACE="Helvetica Neue" ./tests/shot-views.sh face (FACE=system for the system's sans)
+  face) f="${FACE:-Avenir Next}"; EXTRA_JSON='"expandedFolders":["*documents"],"sortDocumentsBy":"name",' shoot "views-face-$(printf '%s' "$f" | tr ' ' '-')" -glassine.chromeFace "$f" ${TITLEFACE:+-glassine.chromeTitleFace "$TITLEFACE"} -glassine.shootScript "0.4:gallery" ;;
   all) "$0" timelapse; "$0" everything; "$0" day; "$0" carousel; "$0" look; "$0" tour 2; "$0" tour 10 ;;
 esac

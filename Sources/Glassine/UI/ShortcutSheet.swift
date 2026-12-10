@@ -76,13 +76,13 @@ struct ShortcutSheet: View {
     }
 
     private var card: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Shortcuts")
-                    .font(.system(size: 17, weight: .semibold, design: .rounded))
+                    .font(Chrome.title(22))
                 Spacer()
                 Text("Esc to close")
-                    .font(.system(size: 11))
+                    .font(Chrome.detail)
                     .opacity(0.4)
             }
             HStack(alignment: .top, spacing: 28) {
@@ -97,23 +97,21 @@ struct ShortcutSheet: View {
     }
 
     private func column(_ groups: [Group]) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 14) {
             ForEach(groups.indices, id: \.self) { g in
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(groups[g].title.uppercased())
-                        .font(.system(size: 10, weight: .semibold))
-                        .tracking(0.8)
-                        .opacity(0.45)
-                        .padding(.bottom, 2)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(groups[g].title)
+                        .chromeLabel()
+                        .padding(.bottom, 3)
                     ForEach(groups[g].rows.indices, id: \.self) { r in
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
                             Text(groups[g].rows[r].keys)
-                                .font(.system(size: 11.5, weight: .medium, design: .rounded))
+                                .font(Chrome.text(11.5, .medium))
                                 .monospacedDigit()
                                 .foregroundStyle(theme.accent.color)
                                 .frame(width: 74, alignment: .trailing)
                             Text(groups[g].rows[r].label)
-                                .font(.system(size: 12.5))
+                                .font(Chrome.text(12.5))
                                 .opacity(0.9)
                         }
                     }

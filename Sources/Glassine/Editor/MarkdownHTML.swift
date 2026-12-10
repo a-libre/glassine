@@ -61,9 +61,8 @@ enum MarkdownHTML {
     private static let escapeRx = rx("\\\\([\\\\`*_{}\\[\\]()#+\\-.!|>~])")
     private static let imageRx = rx("!\\[([^\\]]*)\\]\\(([^)\\s]+)(?:[ \\t]+\"[^\"]*\")?\\)")
     private static let linkRx = rx("(?<!!)\\[([^\\]]+)\\]\\(([^)\\s]+)(?:[ \\t]+\"[^\"]*\")?\\)")
-    private static let boldRx = rx("(\\*\\*|__)(?=\\S)(.+?)(?<=\\S)\\1")
-    private static let italicStarRx = rx("(?<![\\*\\w])\\*(?=\\S)([^*\\n]+?)(?<=\\S)\\*(?!\\*)")
-    private static let italicUnderscoreRx = rx("(?<![\\w_])_(?=\\S)([^_\\n]+?)(?<=\\S)_(?![\\w_])")
+    /// A tag `inline` has written itself: by then the text's own `<` are entities.
+    private static let madeTagRx = rx("<[^>\\n]+>")
     private static let strikeRx = rx("~~(?=\\S)(.+?)(?<=\\S)~~")
     private static let chipRx = rx("==(?=\\S)([^=\\n]+?)(?<=\\S)==")
     private static let autolinkRx = rx("(?<![\"=>\\w/])(https?://[^\\s<>\"]*[^\\s<>\".,;:!?)])")
@@ -466,9 +465,7 @@ enum MarkdownHTML {
         s = replaceAll(linkRx, in: s) { m in
             "<a href=\"\(quoteSafe(m.group(2)))\">" + m.group(1) + "</a>"
         }
-        s = replaceAll(boldRx, in: s) { "<strong>" + $0.group(2) + "</strong>" }
-        s = replaceAll(italicStarRx, in: s) { "<em>" + $0.group(1) + "</em>" }
-        s = replaceAll(italicUnderscoreRx, in: s) { "<em>" + $0.group(1) + "</em>" }
+        s = emphasized(s)
         s = replaceAll(strikeRx, in: s) { "<del>" + $0.group(1) + "</del>" }
         s = replaceAll(chipRx, in: s) { "<span class=\"chip\">" + $0.group(1) + "</span>" }
         s = replaceAll(autolinkRx, in: s) { m in
@@ -482,6 +479,32 @@ enum MarkdownHTML {
             s = s.replacingOccurrences(of: "\u{E000}\(k)\u{E001}", with: html)
         }
         return s
+    }
+
+    /// `*` and `_` into `<em>` and `<strong>`, paired by Emphasis — the
+    /// pairing the editor draws — a line at a time, since the editor's
+    /// emphasis never runs over a line's end. The tags already written
+    /// (a link's, with its address) and bare addresses are out of bounds.
+    private static func emphasized(_ s: String) -> String {
+        guard s.contains("*") || s.contains("_") else { return s }
+        return s.components(separatedBy: "\n").map { line -> String in
+            let ns = line as NSString
+            let full = NSRange(location: 0, length: ns.length)
+            let plain = madeTagRx.matches(in: line, options: [], range: full).map(\.range)
+                + autolinkRx.matches(in: line, options: [], range: full).map(\.range)
+            let spans = Emphasis.spans(in: ns, excluding: plain)
+            guard !spans.isEmpty else { return line }
+            var marks: [(range: NSRange, tag: String)] = []
+            for span in spans {
+                marks.append((span.open, span.strong ? "<strong>" : "<em>"))
+                marks.append((span.close, span.strong ? "</strong>" : "</em>"))
+            }
+            let out = NSMutableString(string: line)
+            for mark in marks.sorted(by: { $0.range.location > $1.range.location }) {
+                out.replaceCharacters(in: mark.range, with: mark.tag)
+            }
+            return out as String
+        }.joined(separator: "\n")
     }
 
     // MARK: - Documents for the pasteboard

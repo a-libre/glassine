@@ -64,18 +64,19 @@ struct PageCarouselView: View {
                     if carousel.index < docs.count {
                         HStack(spacing: 8) {
                             Text(docs[carousel.index].title)
-                                .font(.system(size: 13, weight: .medium, design: .rounded))
+                                .font(Chrome.title(16))
                                 .foregroundStyle(theme.headingColor.asColor.opacity(0.9))
                                 .lineLimit(1)
                             Text("\(carousel.index + 1) of \(docs.count)")
-                                .font(.system(size: 11, weight: .medium, design: .rounded))
+                                .font(Chrome.detail)
+                                .monospacedDigit()
                                 .foregroundStyle(theme.text.color.opacity(0.4))
                                 .contentTransition(.numericText())
                         }
                         .contentTransition(.opacity)
                     }
                     Text("⇥ steps · ⌫ or × closes · click, ↩ or let go of \(modifierName) to open")
-                        .font(.system(size: 10.5, weight: .regular, design: .rounded))
+                        .font(Chrome.text(11))
                         .foregroundStyle(theme.text.color.opacity(0.4))
                 }
                 .frame(maxWidth: .infinity)
@@ -146,7 +147,7 @@ struct PageCard: View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(alignment: .top, spacing: 6) {
                 Text(doc.title)
-                    .font(.system(size: 12.5, weight: .semibold))
+                    .font(Chrome.text(12.5, .semibold))
                     .lineLimit(1)
                     .foregroundStyle(theme.headingColor.asColor)
                 Spacer(minLength: 0)
@@ -162,7 +163,7 @@ struct PageCard: View {
                 }
                 if let number {
                     Text("\(number)")
-                        .font(.system(size: 9.5, weight: .semibold, design: .rounded))
+                        .font(Chrome.text(9.5, .semibold))
                         .monospacedDigit()
                         .foregroundStyle(highlighted ? theme.accent.color : theme.text.color.opacity(0.45))
                         .frame(width: 16, height: 16)
@@ -254,7 +255,7 @@ struct PagePips: View {
                 }
                 if pages.count > 9 {
                     Text("+\(pages.count - 9)")
-                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .font(Chrome.text(9, .medium))
                         .opacity(0.5)
                 }
             }

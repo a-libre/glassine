@@ -126,28 +126,28 @@ struct PromptCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title)
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                .font(Chrome.title(18))
                 .fixedSize(horizontal: false, vertical: true)
             if let message {
                 Text(message)
-                    .font(.system(size: 12.5))
+                    .font(Chrome.text(13))
                     .opacity(0.6)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let text {
                 TextField(placeholder, text: text)
                     .textFieldStyle(.plain)
-                    .font(.system(size: 14))
+                    .font(Chrome.text(14))
                     .focused($fieldFocused)
                     .onSubmit { if canConfirm { confirm() } }
                     .padding(.horizontal, 10)
                     .frame(height: 32)
                     .background(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        RoundedRectangle(cornerRadius: Chrome.fieldRadius, style: .continuous)
                             .fill(theme.text.color.opacity(theme.isDark ? 0.08 : 0.06))
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        RoundedRectangle(cornerRadius: Chrome.fieldRadius, style: .continuous)
                             .strokeBorder(fieldFocused ? theme.accent.color.opacity(0.55) : theme.text.color.opacity(0.1), lineWidth: 1)
                     )
                     .animation(.easeOut(duration: 0.15), value: fieldFocused)

@@ -9,7 +9,7 @@ struct SidebarView: View {
     /// does not move when the tree scrolls.
     static let space = "sidebar"
     /// The seam between rows of the tree; the carry's arithmetic uses it.
-    static let rowSpacing: CGFloat = 1
+    static let rowSpacing: CGFloat = 2
     @State private var drag = SidebarDrag()
     /// How tall the tree's viewport is, so the ground under the rows reaches
     /// the footer and a press anywhere on it carries the window.
@@ -36,24 +36,24 @@ struct SidebarView: View {
         VStack(spacing: 0) {
             header
             searchField
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 8)
                 .padding(.top, 6)
-                .padding(.bottom, 8)
+                .padding(.bottom, 10)
             ScrollView(.vertical, showsIndicators: false) {
                 LazyVStack(alignment: .leading, spacing: Self.rowSpacing) {
                     allDocumentsRow
                     timelapseRow
                     todayRow
                     newDocumentRow
-                        .padding(.bottom, 8)
+                        .padding(.bottom, 12)
                     if sidebarResults == nil {
                         SidebarCalendar()
-                            .padding(.bottom, 8)
+                            .padding(.bottom, 12)
                     }
                     if let loose = state.looseDocument {
                         SectionHeader(title: "Elsewhere", expanded: .constant(true))
                         LooseDocumentRow(doc: loose)
-                            .padding(.bottom, 8)
+                            .padding(.bottom, 12)
                     }
                     if let filtered = sidebarResults {
                         filterHeader
@@ -74,7 +74,7 @@ struct SidebarView: View {
                         }
                         if !state.starredDocuments.isEmpty {
                             SectionHeader(title: "Starred", expanded: $starredExpanded)
-                                .padding(.top, 10)
+                                .padding(.top, 14)
                             if starredExpanded {
                                 ForEach(keyed(state.starredDocuments, "starred")) { item in
                                     DocumentRow(doc: item.doc, depth: 0, showsFolder: true)
@@ -85,8 +85,9 @@ struct SidebarView: View {
                             AnyView(HStack(spacing: 2) {
                                 if !documentsExpanded.wrappedValue {
                                     Text("\(state.activeDocuments.count)")
-                                        .font(.system(size: 10.5, design: .rounded))
-                                        .opacity(0.3)
+                                        .font(Chrome.detail)
+                                        .monospacedDigit()
+                                        .opacity(0.35)
                                         .padding(.trailing, 4)
                                         .contentTransition(.numericText())
                                         .animation(.easeOut(duration: 0.25), value: state.activeDocuments.count)
@@ -99,7 +100,7 @@ struct SidebarView: View {
                             })
                         })
                         .folderDropTarget("")
-                        .padding(.top, 10)
+                        .padding(.top, 14)
                         if documentsExpanded.wrappedValue {
                             FolderContents(folder: state.library.root, depth: 0)
                         }
@@ -107,13 +108,14 @@ struct SidebarView: View {
                            !shelf.documents.isEmpty || !shelf.folders.isEmpty {
                             SectionHeader(title: "Shelf", expanded: shelfExpanded, trailing: {
                                 AnyView(Text("\(shelf.allDocuments.count)")
-                                    .font(.system(size: 10.5, design: .rounded))
-                                    .opacity(0.3)
+                                    .font(Chrome.detail)
+                                    .monospacedDigit()
+                                    .opacity(0.35)
                                     .padding(.trailing, 6)
                                     .contentTransition(.numericText())
                                     .animation(.easeOut(duration: 0.25), value: shelf.allDocuments.count))
                             })
-                            .padding(.top, 10)
+                            .padding(.top, 14)
                             .help("Documents set aside. Still here, still searchable; Unshelve puts one back where it was.")
                             if shelfExpanded.wrappedValue {
                                 FolderContents(folder: shelf, depth: 0)
@@ -122,7 +124,7 @@ struct SidebarView: View {
                         }
                         if !state.library.tags.isEmpty {
                             SectionHeader(title: "Tags", expanded: $tagsExpanded)
-                                .padding(.top, 10)
+                                .padding(.top, 14)
                             if tagsExpanded {
                                 ForEach(state.library.tags) { tag in
                                     TagRow(tag: tag)
@@ -210,19 +212,19 @@ struct SidebarView: View {
                 .opacity(0.62)
         } else {
             Text("Glassine")
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .opacity(0.55)
+                .font(Chrome.title(15))
+                .opacity(0.6)
         }
     }
 
     private var searchField: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 7) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 11, weight: .medium))
-                .opacity(0.45)
+                .font(.system(size: 12))
+                .opacity(0.5)
             TextField("Search", text: $state.searchText)
                 .textFieldStyle(.plain)
-                .font(.system(size: 12.5))
+                .font(Chrome.text(13))
                 .focused($searchFocused)
                 .onSubmit {
                     if let first = state.filteredDocuments?.first { state.open(first) }
@@ -231,21 +233,25 @@ struct SidebarView: View {
                 Button {
                     state.searchText = ""
                 } label: {
-                    Image(systemName: "xmark.circle.fill").font(.system(size: 11)).opacity(0.45)
+                    Image(systemName: "xmark.circle.fill").font(.system(size: 12)).opacity(0.45)
                 }
                 .buttonStyle(.plain)
             } else if !searchFocused {
                 Text("⌘F")
-                    .font(.system(size: 10.5))
+                    .font(Chrome.detail)
                     .opacity(0.3)
             }
         }
-        .padding(.horizontal, 8)
-        .frame(height: 26)
+        .padding(.horizontal, 10)
+        .frame(height: 30)
         .help("Search titles, tags and text (⌘F)")
         .background(
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .fill(theme.text.color.opacity(searchFocused ? (theme.isDark ? 0.12 : 0.09) : (theme.isDark ? 0.07 : 0.05)))
+            RoundedRectangle(cornerRadius: Chrome.fieldRadius, style: .continuous)
+                .fill(theme.text.color.opacity(searchFocused ? (theme.isDark ? 0.11 : 0.08) : (theme.isDark ? 0.06 : 0.045)))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: Chrome.fieldRadius, style: .continuous)
+                .strokeBorder(theme.text.color.opacity(searchFocused ? 0.14 : 0.06), lineWidth: 1)
         )
         .animation(.easeOut(duration: 0.15), value: searchFocused)
     }
@@ -280,7 +286,7 @@ struct SidebarView: View {
         HStack(spacing: 6) {
             if let tag = state.tagFilter {
                 Text("#\(tag)")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(Chrome.text(12, .medium))
                     .foregroundStyle(theme.accent.color)
                     .transition(.scale(scale: 0.8).combined(with: .opacity))
                 Button {
@@ -291,40 +297,40 @@ struct SidebarView: View {
                 .buttonStyle(.plain)
             } else {
                 Text("Results")
-                    .font(.system(size: 11, weight: .semibold))
-                    .opacity(0.5)
+                    .chromeLabel()
             }
             Spacer()
         }
-        .padding(.horizontal, 8)
-        .frame(height: 24)
+        .padding(.horizontal, 10)
+        .frame(height: 26)
     }
 
     private func emptyLabel(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 12))
+            .font(Chrome.text(12.5))
             .italic()
             .opacity(0.4)
-            .padding(.horizontal, 8)
-            .frame(height: 26)
+            .padding(.horizontal, 10)
+            .frame(height: 28)
     }
 
     private var footer: some View {
         HStack(spacing: 8) {
             Image(systemName: state.library.isInICloud ? "icloud" : "folder")
-                .font(.system(size: 11))
-                .opacity(0.4)
+                .font(.system(size: 11.5))
+                .opacity(0.42)
             Text(state.library.isInICloud ? "iCloud Drive" : state.library.rootURL.lastPathComponent)
-                .font(.system(size: 11))
-                .opacity(0.4)
+                .font(Chrome.detail)
+                .opacity(0.42)
                 .lineLimit(1)
             Spacer()
             if state.sync.isConnected {
                 SyncGlyph()
             }
             Text("\(state.library.allDocuments.count)")
-                .font(.system(size: 11, weight: .medium, design: .rounded))
-                .opacity(0.35)
+                .font(Chrome.detail)
+                .monospacedDigit()
+                .opacity(0.38)
                 .contentTransition(.numericText())
                 .animation(.easeOut(duration: 0.25), value: state.library.allDocuments.count)
             // Settings is an overlay in this window, not a window of its own, so
@@ -334,8 +340,8 @@ struct SidebarView: View {
                 state.showingSettings = true
             }
         }
-        .padding(.horizontal, 14)
-        .frame(height: 34)
+        .padding(.horizontal, 16)
+        .frame(height: 36)
     }
 
     @ViewBuilder
@@ -372,8 +378,10 @@ struct SidebarView: View {
 
 // MARK: - Rows
 
-/// One of the rows at the top of the sidebar: a symbol in the accent, a
-/// name, and the key that opens it from anywhere.
+/// One of the rows at the top of the sidebar: a symbol, a name, and — under
+/// the pointer — the key that opens it from anywhere. The symbol is drawn
+/// in the text's own colour, stepped back; the accent is kept for what the
+/// writer made (the days of the calendar, a star, a tag).
 struct SidebarActionRow: View {
     @EnvironmentObject var state: AppState
     let symbol: String
@@ -381,26 +389,29 @@ struct SidebarActionRow: View {
     let keys: String
     let selected: Bool
     let action: () -> Void
+    @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
+            HStack(spacing: 10) {
                 Image(systemName: symbol)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(state.theme.accent.color)
-                    .frame(width: 18)
+                    .font(.system(size: 14))
+                    .opacity(selected || hovering ? 0.92 : 0.62)
+                    .frame(width: 20)
                 Text(title)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(Chrome.row)
                 Spacer()
                 Text(keys)
-                    .font(.system(size: 11))
-                    .opacity(0.35)
+                    .font(Chrome.detail)
+                    .opacity(hovering ? 0.42 : 0)
             }
-            .padding(.horizontal, 8)
-            .frame(height: 28)
+            .padding(.horizontal, 10)
+            .frame(height: Chrome.rowHeight)
             .contentShape(Rectangle())
         }
         .buttonStyle(HoverRowStyle(theme: state.theme, selected: selected))
+        .onHover { hovering = $0 }
+        .animation(.easeOut(duration: 0.14), value: hovering)
     }
 }
 
@@ -417,34 +428,39 @@ func keyed(_ docs: [DocumentRef], _ section: String) -> [KeyedDoc] {
     docs.map { KeyedDoc(section: section, doc: $0) }
 }
 
+/// The name over a group of rows, in sentence case and stepped back. Its
+/// chevron shows while the group is closed or the pointer is over the name:
+/// an open group needs no mark to say so.
 struct SectionHeader: View {
     let title: String
     @Binding var expanded: Bool
     var trailing: (() -> AnyView)? = nil
+    @State private var hovering = false
 
     var body: some View {
         HStack(spacing: 4) {
             Button {
                 withAnimation(.easeInOut(duration: 0.15)) { expanded.toggle() }
             } label: {
-                HStack(spacing: 4) {
-                    Text(title.uppercased())
-                        .font(.system(size: 10.5, weight: .semibold))
-                        .kerning(0.6)
-                        .opacity(0.45)
+                HStack(spacing: 5) {
+                    Text(title)
+                        .font(Chrome.label)
+                        .opacity(hovering ? 0.75 : 0.5)
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 8, weight: .bold))
+                        .font(.system(size: 8, weight: .semibold))
                         .rotationEffect(.degrees(expanded ? 90 : 0))
-                        .opacity(0.3)
+                        .opacity(hovering ? 0.5 : (expanded ? 0 : 0.35))
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .onHover { hovering = $0 }
+            .animation(.easeOut(duration: 0.14), value: hovering)
             Spacer()
             if let trailing { trailing() }
         }
-        .padding(.horizontal, 8)
-        .frame(height: 24)
+        .padding(.horizontal, 10)
+        .frame(height: 26)
     }
 }
 
@@ -468,8 +484,8 @@ struct FolderContents: View {
         }
         if folder.isRoot && subfolders.isEmpty && folder.documents.isEmpty {
             Text("No documents yet")
-                .font(.system(size: 12)).italic().opacity(0.4)
-                .padding(.horizontal, 8).frame(height: 26)
+                .font(Chrome.text(12.5)).italic().opacity(0.4)
+                .padding(.horizontal, 10).frame(height: 28)
         }
     }
 }
@@ -490,23 +506,27 @@ struct FolderRow: View {
             }
             state.selectedFolder = folder.id
         } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: 0) {
+                // The chevron stands in the row's margin, so a folder's
+                // symbol and name line up with the documents' beside it.
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 8, weight: .bold))
+                    .font(.system(size: 7.5, weight: .semibold))
                     .rotationEffect(.degrees(expanded ? 90 : 0))
-                    .opacity(0.35)
+                    .opacity(hovering ? 0.6 : 0.32)
                     .frame(width: 10)
-                Image(systemName: expanded ? "folder" : "folder.fill")
-                    .font(.system(size: 12))
-                    .foregroundStyle(state.theme.accent.color.opacity(0.85))
-                    .frame(width: 16)
+                Image(systemName: "folder")
+                    .font(.system(size: 13))
+                    .opacity(expanded || hovering ? 0.92 : 0.62)
+                    .frame(width: 20)
                 Text(folder.name)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(Chrome.row)
                     .lineLimit(1)
-                Spacer()
+                    .padding(.leading, 10)
+                Spacer(minLength: 6)
                 Text("\(folder.allDocuments.count)")
-                    .font(.system(size: 10.5, design: .rounded))
-                    .opacity(hovering ? 0 : 0.3)
+                    .font(Chrome.detail)
+                    .monospacedDigit()
+                    .opacity(hovering ? 0 : 0.35)
                     .contentTransition(.numericText())
                     .animation(.easeOut(duration: 0.25), value: folder.allDocuments.count)
                 if hovering {
@@ -516,9 +536,9 @@ struct FolderRow: View {
                     .transition(.scale(scale: 0.6).combined(with: .opacity))
                 }
             }
-            .padding(.leading, CGFloat(depth) * 14 + 6)
-            .padding(.trailing, 6)
-            .frame(height: 27)
+            .padding(.leading, CGFloat(depth) * Chrome.indent)
+            .padding(.trailing, 8)
+            .frame(height: Chrome.rowHeight)
             .contentShape(Rectangle())
         }
         .buttonStyle(HoverRowStyle(theme: state.theme, selected: false, emphasized: isTarget))
@@ -554,26 +574,25 @@ struct LooseDocumentRow: View {
 
     var body: some View {
         Button { } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: 10) {
                 Image(systemName: "doc.text")
-                    .font(.system(size: 12))
+                    .font(.system(size: 13))
                     .opacity(0.9)
-                    .frame(width: 16)
+                    .frame(width: 20)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(doc.title)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(Chrome.row)
                         .lineLimit(1)
                     Text(place)
-                        .font(.system(size: 10.5))
-                        .opacity(0.4)
+                        .font(Chrome.detail)
+                        .opacity(0.42)
                         .lineLimit(1)
                         .truncationMode(.head)
                 }
                 Spacer(minLength: 4)
             }
-            .padding(.leading, 8)
-            .padding(.trailing, 8)
-            .frame(height: 34)
+            .padding(.horizontal, 10)
+            .frame(height: Chrome.tallRowHeight)
             .contentShape(Rectangle())
         }
         .buttonStyle(HoverRowStyle(theme: state.theme, selected: true))
@@ -602,7 +621,7 @@ struct DocumentRow: View {
     @State private var settling = false
 
     /// A tree row's height; the carry steps by this plus the seam.
-    static let treeHeight: CGFloat = 27
+    static let treeHeight: CGFloat = Chrome.rowHeight
 
     private var selected: Bool { state.selection == doc.id }
     private var starred: Bool { state.settings.isStarred(doc.id) }
@@ -651,19 +670,19 @@ struct DocumentRow: View {
     }
 
     private var label: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 10) {
             Image(systemName: "doc.text")
-                .font(.system(size: 12))
-                .opacity(selected ? 0.9 : 0.5)
-                .frame(width: 16)
+                .font(.system(size: 13))
+                .opacity(selected || hovering ? 0.92 : 0.55)
+                .frame(width: 20)
             VStack(alignment: .leading, spacing: 1) {
                 Text(doc.title)
-                    .font(.system(size: 13, weight: selected ? .medium : .regular))
+                    .font(Chrome.row)
                     .lineLimit(1)
                 if showsFolder && !doc.folder.isEmpty {
                     Text(doc.folder)
-                        .font(.system(size: 10.5))
-                        .opacity(0.4)
+                        .font(Chrome.detail)
+                        .opacity(0.42)
                         .lineLimit(1)
                 }
             }
@@ -676,9 +695,9 @@ struct DocumentRow: View {
             }
         }
         .animation(Motion.quiet(.spring(response: 0.32, dampingFraction: 0.55)), value: starred)
-        .padding(.leading, CGFloat(depth) * 14 + (depth > 0 ? 22 : 8))
-        .padding(.trailing, 8)
-        .frame(height: showsFolder && !doc.folder.isEmpty ? 34 : Self.treeHeight)
+        .padding(.leading, CGFloat(depth) * Chrome.indent + 10)
+        .padding(.trailing, 10)
+        .frame(height: showsFolder && !doc.folder.isEmpty ? Chrome.tallRowHeight : Self.treeHeight)
         .contentShape(Rectangle())
     }
 
@@ -692,7 +711,7 @@ struct DocumentRow: View {
             .background(
                 // A plate under the lifted row, so the rows it crosses do not
                 // show through it.
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: Chrome.rowRadius, style: .continuous)
                     .fill(state.theme.sidebarTintColor.asColor.opacity(carrying ? (dark ? 0.72 : 0.9) : 0))
             )
             .modifier(HoverRowChrome(theme: state.theme, selected: selected || carrying, pressed: pressed))
@@ -774,23 +793,24 @@ struct TagRow: View {
         Button {
             state.tagFilter = tag.name
         } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: 10) {
                 Image(systemName: "number")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(state.theme.accent.color.opacity(0.8))
-                    .frame(width: 16)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(state.theme.accent.color.opacity(0.85))
+                    .frame(width: 20)
                 Text(tag.name)
-                    .font(.system(size: 13))
+                    .font(Chrome.row)
                     .lineLimit(1)
                 Spacer()
                 Text("\(tag.count)")
-                    .font(.system(size: 10.5, design: .rounded))
-                    .opacity(0.3)
+                    .font(Chrome.detail)
+                    .monospacedDigit()
+                    .opacity(0.35)
                     .contentTransition(.numericText())
                     .animation(.easeOut(duration: 0.25), value: tag.count)
             }
-            .padding(.horizontal, 8)
-            .frame(height: 26)
+            .padding(.horizontal, 10)
+            .frame(height: Chrome.rowHeight)
             .contentShape(Rectangle())
         }
         .buttonStyle(HoverRowStyle(theme: state.theme, selected: false))
@@ -800,6 +820,7 @@ struct TagRow: View {
 
 struct SortMenu: View {
     @EnvironmentObject var state: AppState
+    @State private var hovering = false
 
     var body: some View {
         Menu {
@@ -812,14 +833,22 @@ struct SortMenu: View {
             .pickerStyle(.inline)
         } label: {
             Image(systemName: "arrow.up.arrow.down")
-                .font(.system(size: 10, weight: .semibold))
-                .opacity(0.5)
-                .frame(width: 20, height: 20)
+                .font(.system(size: 11, weight: .medium))
+                .frame(width: 24, height: 24)
+                .background(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(Color.primary.opacity(hovering ? 0.08 : 0))
+                )
                 .contentShape(Rectangle())
         }
-        .menuStyle(.borderlessButton)
+        // Drawn as the small buttons beside it are — the borderless menu
+        // style set its own, heavier, glyph.
+        .menuStyle(.button)
+        .buttonStyle(.plain)
         .menuIndicator(.hidden)
-        .frame(width: 20, height: 20)
+        .fixedSize()
+        .opacity(hovering ? 0.9 : 0.5)
+        .onHover { hovering = $0 }
         .help("Sort documents")
     }
 }
@@ -833,11 +862,11 @@ struct SidebarIconButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 11.5, weight: .semibold))
+                .font(.system(size: 12, weight: .medium))
                 .opacity(hovering ? 0.9 : 0.5)
-                .frame(width: 22, height: 22)
+                .frame(width: 24, height: 24)
                 .background(
-                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
                         .fill(Color.primary.opacity(hovering ? 0.08 : 0))
                 )
                 .contentShape(Rectangle())
@@ -891,7 +920,7 @@ struct SyncGlyph: View {
     }
 }
 
-/// Craft-like row: neutral rounded highlight when selected, faint on hover.
+/// A row's plate: a soft rounded highlight when selected, fainter on hover.
 struct HoverRowStyle: ButtonStyle {
     let theme: Theme
     let selected: Bool
@@ -917,7 +946,7 @@ struct HoverRowChrome: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: Chrome.rowRadius, style: .continuous)
                     .fill(theme.text.color.opacity(fillOpacity))
             )
             .onHover { hovering = $0 }
@@ -926,9 +955,9 @@ struct HoverRowChrome: ViewModifier {
 
     private var fillOpacity: Double {
         let dark = theme.isDark
-        if selected { return dark ? 0.13 : 0.10 }
+        if selected { return dark ? 0.12 : 0.09 }
         if pressed { return dark ? 0.10 : 0.08 }
-        if hovering, !(drag?.active ?? false) { return dark ? 0.06 : 0.045 }
+        if hovering, !(drag?.active ?? false) { return dark ? 0.065 : 0.05 }
         if emphasized { return dark ? 0.035 : 0.025 }
         return 0
     }

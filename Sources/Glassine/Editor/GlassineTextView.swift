@@ -1055,12 +1055,12 @@ final class GlassineTextView: NSTextView {
     // MARK: - Formatting commands (menu / shortcuts)
 
     /// The span an inline mark makes, with its inner text as group 1: what the
-    /// styler recognises, so toggling agrees with what is drawn.
+    /// styler recognises, so toggling agrees with what is drawn. Bold and
+    /// italic are not here — Emphasis pairs those, since one can sit inside
+    /// the other.
     private static func spanRegex(for prefix: String) -> NSRegularExpression {
         let pattern: String
         switch prefix {
-        case "*": pattern = "(?<![\\*\\w])\\*(?=\\S)([^*\\n]+?)(?<=\\S)\\*(?!\\*)"
-        case "_": pattern = "(?<![\\w_])_(?=\\S)([^_\\n]+?)(?<=\\S)_(?![\\w_])"
         case "`": pattern = "`([^`\\n]+?)`"
         case "==": pattern = "==(?=\\S)([^=\\n]+?)(?<=\\S)=="
         default:
@@ -1070,8 +1070,90 @@ final class GlassineTextView: NSTextView {
         return try! NSRegularExpression(pattern: pattern)
     }
 
-    /// Inline marks, the way a rich-text key behaves. With a selection: wrap it,
-    /// or unwrap it if it is a marked span or sits inside one. With a caret:
+    /// Where a mark opens and closes in one line, as the styler draws it,
+    /// in the order the spans open.
+    private static func markSpans(_ prefix: String, in text: String) -> [(open: NSRange, close: NSRange)] {
+        if prefix == "*" || prefix == "**" {
+            return MarkdownStyler.emphasis(in: text).filter { $0.strong == (prefix == "**") }.map { ($0.open, $0.close) }
+        }
+        return spanRegex(for: prefix).matches(in: text, options: [], range: NSRange(location: 0, length: text.nsLength)).map { m in
+            let inner = m.range(at: 1)
+            return (NSRange(location: m.range.location, length: inner.location - m.range.location),
+                    NSRange(location: inner.upperBoundValue, length: m.range.upperBoundValue - inner.upperBoundValue))
+        }
+    }
+
+    /// A character that is one of the inline marks: between a span's own
+    /// marks and a selection there may be others — `word` is inside the
+    /// italics of `***word***` though the bold's stars stand between.
+    private static func isInlineMark(_ c: unichar) -> Bool {
+        c == 42 || c == 95 || c == 126 || c == 61 || c == 96   // * _ ~ = `
+    }
+
+    /// The stretches of a selection an inline mark goes round: one for each
+    /// line it touches, after the line's own marker (a heading's hashes, a
+    /// list's bullet, a task's box, a quote's mark) and inside the spaces at
+    /// either end. `*word *` is emphasis to no Markdown reader, a mark never
+    /// runs over a line's end, and `*- item*` is no longer a list.
+    private func inlinePieces(of sel: NSRange, in ns: NSString) -> [NSRange] {
+        var pieces: [NSRange] = []
+        let end = sel.upperBoundValue
+        var at = sel.location
+        func isSpace(_ c: unichar) -> Bool { c == 32 || c == 9 || c == 0xA0 }
+        func isBreak(_ c: unichar) -> Bool { c == 10 || c == 13 || c == 0x2028 || c == 0x2029 }
+        while at < end {
+            let para = ns.paragraphRange(for: NSRange(location: at, length: 0))
+            var lineEnd = para.upperBoundValue
+            while lineEnd > para.location, isBreak(ns.character(at: lineEnd - 1)) { lineEnd -= 1 }
+            let line = ns.substring(with: NSRange(location: para.location, length: lineEnd - para.location))
+            var start = max(at, para.location + Self.blockHeadLength(of: line))
+            var stop = min(end, lineEnd)
+            while start < stop, isSpace(ns.character(at: start)) { start += 1 }
+            while stop > start, isSpace(ns.character(at: stop - 1)) { stop -= 1 }
+            // A rule, a fence, the line under a table's header: nothing there to mark.
+            let furniture = !line.isEmpty && line.unicodeScalars.allSatisfy { "-*_=`~|: \t".unicodeScalars.contains($0) }
+            if stop > start, !furniture { pieces.append(NSRange(location: start, length: stop - start)) }
+            at = max(para.upperBoundValue, at + 1)
+        }
+        return pieces
+    }
+
+    /// Several edits made as one change, so one ⌘Z takes them all back.
+    /// Hands back where a place in the old text is in the new one; `after`
+    /// picks the far side of anything put in exactly there.
+    private func applyTogether(_ edits: [(range: NSRange, text: String)]) -> ((Int, Bool) -> Int)? {
+        guard let storage = textStorage, !edits.isEmpty else { return nil }
+        let edits = edits.sorted { $0.range.location < $1.range.location }
+        let ns = storage.ns
+        let span = NSRange(location: edits[0].range.location,
+                           length: edits[edits.count - 1].range.upperBoundValue - edits[0].range.location)
+        var text = ""
+        var at = span.location
+        for e in edits {
+            text += ns.substring(with: NSRange(location: at, length: e.range.location - at))
+            text += e.text
+            at = e.range.upperBoundValue
+        }
+        guard shouldChangeText(in: span, replacementString: text) else { return nil }
+        storage.replaceCharacters(in: span, with: text)
+        didChangeText()
+        return { place, after in
+            var delta = 0
+            for e in edits {
+                let upper = e.range.upperBoundValue
+                if upper < place || (upper == place && (e.range.length > 0 || after)) {
+                    delta += e.text.nsLength - e.range.length
+                } else if e.range.location < place {
+                    return e.range.location + delta + e.text.nsLength
+                }
+            }
+            return place + delta
+        }
+    }
+
+    /// Inline marks, the way a rich-text key behaves. With a selection: the
+    /// mark goes round what is selected — on each line of it, inside its
+    /// spaces — or comes off, if all of it is marked already. With a caret:
     /// inside a span, the key turns the mark off — at the end of the span the
     /// caret steps out past the closing mark, at the start it steps out before
     /// the opening one, in the middle the span splits around the caret. Between
@@ -1081,46 +1163,50 @@ final class GlassineTextView: NSTextView {
         let suffix = suffix ?? prefix
         guard let storage = textStorage else { return }
         let ns = storage.ns
-        var sel = selectedRange()
+        let sel = selectedRange()
         func replace(_ range: NSRange, with text: String, thenSelect selection: NSRange) {
             guard shouldChangeText(in: range, replacementString: text) else { return }
             storage.replaceCharacters(in: range, with: text)
             didChangeText()
             setSelectedRange(selection)
         }
-        // The marks right around a range, when they are exactly these and not
-        // part of a longer run (so a single * is never mistaken for half of **).
-        func hugged(_ range: NSRange) -> Bool {
-            let before = NSRange(location: range.location - prefix.nsLength, length: prefix.nsLength)
-            let after = NSRange(location: range.upperBoundValue, length: suffix.nsLength)
-            guard before.location >= 0, after.upperBoundValue <= ns.length,
-                  ns.substring(with: before) == prefix, ns.substring(with: after) == suffix else { return false }
-            if prefix.nsLength == 1, let mark = prefix.unicodeScalars.first?.value {
-                if before.location > 0, ns.character(at: before.location - 1) == mark { return false }
-                if after.upperBoundValue < ns.length, ns.character(at: after.upperBoundValue) == mark { return false }
-            }
-            return true
+        /// The line a place is in, without its line break.
+        func line(at location: Int) -> NSRange {
+            var para = ns.paragraphRange(for: NSRange(location: location, length: 0))
+            while para.length > 0, [10, 13, 0x2028, 0x2029].contains(Int(ns.character(at: para.upperBoundValue - 1))) { para.length -= 1 }
+            return para
         }
 
         if sel.length == 0 {
-            // Between two marks with nothing inside: the marks go.
-            if hugged(sel) {
-                let whole = NSRange(location: sel.location - prefix.nsLength, length: prefix.nsLength + suffix.nsLength)
-                replace(whole, with: "", thenSelect: NSRange(location: whole.location, length: 0))
-                return
+            // Between two marks with nothing inside: the marks go — when they
+            // are exactly these and not part of a longer run (a single * is
+            // never mistaken for half of **).
+            let before = NSRange(location: sel.location - prefix.nsLength, length: prefix.nsLength)
+            let after = NSRange(location: sel.location, length: suffix.nsLength)
+            if before.location >= 0, after.upperBoundValue <= ns.length,
+               ns.substring(with: before) == prefix, ns.substring(with: after) == suffix {
+                var exact = true
+                if prefix.nsLength == 1, let mark = prefix.unicodeScalars.first?.value {
+                    if before.location > 0, ns.character(at: before.location - 1) == mark { exact = false }
+                    if after.upperBoundValue < ns.length, ns.character(at: after.upperBoundValue) == mark { exact = false }
+                }
+                if exact {
+                    let whole = NSRange(location: before.location, length: prefix.nsLength + suffix.nsLength)
+                    replace(whole, with: "", thenSelect: NSRange(location: whole.location, length: 0))
+                    return
+                }
             }
-            // Inside a span: the mark comes off here.
-            var para = ns.paragraphRange(for: sel)
-            if para.length > 0, ns.character(at: para.upperBoundValue - 1) == 10 { para.length -= 1 }
+            // Inside a span — the innermost, if one is inside another: the
+            // mark comes off here.
+            let para = line(at: sel.location)
             let text = ns.substring(with: para)
             let at = sel.location - para.location
-            let spans = Self.spanRegex(for: prefix).matches(in: text, options: [], range: NSRange(location: 0, length: text.nsLength))
-            if let span = spans.first(where: { at >= $0.range(at: 1).location && at <= $0.range(at: 1).upperBoundValue }) {
-                let inner = span.range(at: 1)
-                if at == inner.upperBoundValue {
-                    setSelectedRange(NSRange(location: para.location + span.range.upperBoundValue, length: 0))
-                } else if at == inner.location {
-                    setSelectedRange(NSRange(location: para.location + span.range.location, length: 0))
+            let spans = Self.markSpans(prefix, in: text)
+            if let span = spans.last(where: { at >= $0.open.upperBoundValue && at <= $0.close.location }) {
+                if at == span.close.location {
+                    setSelectedRange(NSRange(location: para.location + span.close.upperBoundValue, length: 0))
+                } else if at == span.open.upperBoundValue {
+                    setSelectedRange(NSRange(location: para.location + span.open.location, length: 0))
                 } else {
                     replace(sel, with: suffix + prefix, thenSelect: NSRange(location: sel.location + suffix.nsLength, length: 0))
                 }
@@ -1132,26 +1218,43 @@ final class GlassineTextView: NSTextView {
             return
         }
 
-        let selected = ns.substring(with: sel)
-        if selected.hasPrefix(prefix), selected.hasSuffix(suffix), selected.nsLength >= prefix.nsLength + suffix.nsLength {
-            // The selection is a marked span, marks included: unwrap it.
-            let inner = String(selected.dropFirst(prefix.count).dropLast(suffix.count))
-            replace(sel, with: inner, thenSelect: NSRange(location: sel.location, length: inner.nsLength))
-            return
+        let pieces = inlinePieces(of: sel, in: ns)
+        guard let first = pieces.first, let last = pieces.last else { return }
+        // The span that is round a stretch already: its marks may be inside
+        // the selection, just outside it, or beyond other marks either way.
+        func marks(round piece: NSRange) -> (open: NSRange, close: NSRange)? {
+            let para = line(at: piece.location)
+            let text = ns.substring(with: para)
+            func onlyMarks(_ a: Int, _ b: Int) -> Bool {
+                var i = min(a, b)
+                while i < max(a, b) { if !Self.isInlineMark(ns.character(at: i)) { return false }; i += 1 }
+                return true
+            }
+            for span in Self.markSpans(prefix, in: text).reversed() {
+                let innerStart = para.location + span.open.upperBoundValue, innerEnd = para.location + span.close.location
+                if onlyMarks(innerStart, piece.location), onlyMarks(innerEnd, piece.upperBoundValue) {
+                    return (NSRange(location: para.location + span.open.location, length: span.open.length),
+                            NSRange(location: para.location + span.close.location, length: span.close.length))
+                }
+            }
+            return nil
         }
-        if hugged(sel) {
-            // The selection is the inside of a marked span: the marks around it go.
-            let whole = NSRange(location: sel.location - prefix.nsLength, length: sel.length + prefix.nsLength + suffix.nsLength)
-            replace(whole, with: selected, thenSelect: NSRange(location: whole.location, length: selected.nsLength))
-            return
+        let existing = pieces.map(marks(round:))
+        var edits: [(range: NSRange, text: String)] = []
+        if existing.allSatisfy({ $0 != nil }) {
+            // Marked everywhere: the marks come off.
+            for case let found? in existing { edits += [(found.open, ""), (found.close, "")] }
+        } else {
+            // Marked nowhere, or only here and there: the mark goes on wherever it is missing.
+            for (piece, found) in zip(pieces, existing) where found == nil {
+                edits += [(NSRange(location: piece.location, length: 0), prefix),
+                          (NSRange(location: piece.upperBoundValue, length: 0), suffix)]
+            }
         }
-        let wrapped = prefix + selected + suffix
-        if shouldChangeText(in: sel, replacementString: wrapped) {
-            storage.replaceCharacters(in: sel, with: wrapped)
-            didChangeText()
-            sel.location += prefix.nsLength
-            setSelectedRange(sel)
-        }
+        guard let moved = applyTogether(edits) else { return }
+        // The same words stay selected, without their marks, so the key can be pressed again.
+        let start = moved(first.location, true)
+        setSelectedRange(NSRange(location: start, length: max(0, moved(last.upperBoundValue, false) - start)))
     }
 
     @objc func markdownBold(_ sender: Any?) { wrapSelection(prefix: "**", placeholder: "bold") }

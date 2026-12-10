@@ -98,9 +98,6 @@ final class MarkdownStyler {
     private static let list = rx("^([ \\t]*)([-*+]|\\d{1,3}[.)])([ \\t]+)(\\[[ xX]\\][ \\t]+)?")
     private static let indentedCode = rx("^(?: {4}|\\t)")
     private static let codeSpan = rx("(`+)([^`\\n]+?)\\1")
-    private static let bold = rx("(\\*\\*|__)(?=\\S)(.+?)(?<=\\S)\\1")
-    private static let italicStar = rx("(?<![\\*\\w])(\\*)(?=\\S)([^*\\n]+?)(?<=\\S)\\1(?!\\*)")
-    private static let italicUnderscore = rx("(?<![\\w_])(_)(?=\\S)([^_\\n]+?)(?<=\\S)\\1(?![\\w_])")
     private static let strike = rx("(~~)(?=\\S)(.+?)(?<=\\S)\\1")
     private static let chip = rx("(==)(?=\\S)([^=\\n]+?)(?<=\\S)\\1")
     private static let link = rx("(!?\\[)([^\\]\\n]*)(\\]\\()([^)\\s]*)((?:\\s+\"[^\"]*\")?\\))")
@@ -108,6 +105,20 @@ final class MarkdownStyler {
     private static let tag = rx("(?<![\\w#/&])#([A-Za-z_][\\w\\-/]*)")
     private static let dateToken = rx(DateToken.pattern)
     private static let hexLike = rx("^[0-9A-Fa-f]{3}$|^[0-9A-Fa-f]{6}$")
+
+    /// The bold and italic of one line, exactly as `styleParagraph` draws
+    /// them — the same marks out of bounds — for ⌘B and ⌘I, which take off
+    /// what is drawn and nothing else.
+    static func emphasis(in text: String) -> [Emphasis.Span] {
+        let ns = text as NSString
+        guard ns.range(of: "*").location != NSNotFound || ns.range(of: "_").location != NSNotFound else { return [] }
+        let full = NSRange(location: 0, length: ns.length)
+        let code = codeSpan.matches(in: text, options: [], range: full).map(\.range)
+        func inCode(_ r: NSRange) -> Bool { code.contains { NSIntersectionRange($0, r).length > 0 } }
+        let links = link.matches(in: text, options: [], range: full).filter { !inCode($0.range) }.map { $0.range(at: 4) }
+        let addresses = bareURL.matches(in: text, options: [], range: full).filter { !inCode($0.range) }.map(\.range)
+        return Emphasis.spans(in: ns, excluding: code + links + addresses)
+    }
 
     // MARK: - Public
 
@@ -404,33 +415,39 @@ final class MarkdownStyler {
             codeRanges.contains { NSIntersectionRange($0, r).length > 0 }
         }
 
-        func emphasize(_ regex: NSRegularExpression, trait: NSFontDescriptor.SymbolicTraits, strike: Bool = false) {
-            for m in regex.matches(in: text, options: [], range: full) where !inCode(m.range) {
-                let inner = absRange(m.range(at: 2))
-                let markerLen = m.range(at: 1).length
-                let open = absRange(NSRange(location: m.range.location, length: markerLen))
-                let close = absRange(NSRange(location: m.range.upperBoundValue - markerLen, length: markerLen))
-                if strike {
-                    storage.addAttribute(.strikethroughStyle, value: NSUnderlineStyle.single.rawValue, range: inner)
-                    storage.addAttribute(.strikethroughColor, value: syntaxColor, range: inner)
-                } else {
-                    storage.enumerateAttribute(.font, in: inner, options: []) { value, r, _ in
-                        let f = (value as? NSFont) ?? bodyFont!
-                        storage.addAttribute(.font, value: f.withTraits(trait), range: r)
-                    }
-                }
-                storage.addAttribute(.foregroundColor, value: syntaxColor, range: open)
-                storage.addAttribute(.foregroundColor, value: syntaxColor, range: close)
-                storage.addAttribute(Syntax.hiddenKey, value: true, range: open)
-                storage.addAttribute(Syntax.hiddenKey, value: true, range: close)
+        // Links and bare addresses are found once: their addresses are out
+        // of bounds for emphasis, and they are coloured further down.
+        let links = MarkdownStyler.link.matches(in: text, options: [], range: full).filter { !inCode($0.range) }
+        let addresses = MarkdownStyler.bareURL.matches(in: text, options: [], range: full).filter { !inCode($0.range) }
+
+        // Bold and italic, paired by Emphasis so that one can sit inside the
+        // other and `***both***` is both. A mark inside code or an address
+        // is a character, not a mark.
+        let plain = codeRanges + links.map { $0.range(at: 4) } + addresses.map(\.range)
+        for span in Emphasis.spans(in: textNS, excluding: plain) {
+            let trait: NSFontDescriptor.SymbolicTraits = span.strong ? .bold : .italic
+            storage.enumerateAttribute(.font, in: absRange(span.inner), options: []) { value, r, _ in
+                let f = (value as? NSFont) ?? bodyFont!
+                storage.addAttribute(.font, value: f.withTraits(trait), range: r)
+            }
+            for mark in [absRange(span.open), absRange(span.close)] {
+                storage.addAttribute(.foregroundColor, value: syntaxColor, range: mark)
+                storage.addAttribute(Syntax.hiddenKey, value: true, range: mark)
             }
         }
-        emphasize(MarkdownStyler.bold, trait: .bold)
-        emphasize(MarkdownStyler.italicStar, trait: .italic)
-        emphasize(MarkdownStyler.italicUnderscore, trait: .italic)
-        emphasize(MarkdownStyler.strike, trait: [], strike: true)
+        for m in MarkdownStyler.strike.matches(in: text, options: [], range: full) where !inCode(m.range) {
+            let inner = absRange(m.range(at: 2))
+            storage.addAttribute(.strikethroughStyle, value: NSUnderlineStyle.single.rawValue, range: inner)
+            storage.addAttribute(.strikethroughColor, value: syntaxColor, range: inner)
+            let open = absRange(NSRange(location: m.range.location, length: 2))
+            let close = absRange(NSRange(location: m.range.upperBoundValue - 2, length: 2))
+            for mark in [open, close] {
+                storage.addAttribute(.foregroundColor, value: syntaxColor, range: mark)
+                storage.addAttribute(Syntax.hiddenKey, value: true, range: mark)
+            }
+        }
 
-        for m in MarkdownStyler.link.matches(in: text, options: [], range: full) where !inCode(m.range) {
+        for m in links {
             storage.addAttribute(.foregroundColor, value: syntaxColor, range: absRange(m.range(at: 1)))
             storage.addAttribute(.foregroundColor, value: theme.linkColor, range: absRange(m.range(at: 2)))
             storage.addAttribute(.foregroundColor, value: syntaxColor, range: absRange(m.range(at: 3)))
@@ -453,7 +470,7 @@ final class MarkdownStyler {
                 storage.addAttribute(Syntax.hiddenKey, value: true, range: marker)
             }
         }
-        for m in MarkdownStyler.bareURL.matches(in: text, options: [], range: full) where !inCode(m.range) {
+        for m in addresses {
             storage.addAttribute(.foregroundColor, value: theme.linkColor.withAlphaComponent(0.85), range: absRange(m.range))
         }
         for m in MarkdownStyler.tag.matches(in: text, options: [], range: full) where !inCode(m.range) {

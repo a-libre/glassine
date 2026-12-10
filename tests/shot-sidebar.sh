@@ -50,9 +50,10 @@ shoot() {
 }
 case "${1:-all}" in
   all) shoot sidebar-dusk; THEME=paper shoot sidebar-paper ;;
-  # "Glass and paper" is the first row of Essays, at about y=545 from the top
-  # of a 1200×860 window; two rows down, and up onto the Daily folder row.
-  drag) shoot sidebar-drag -glassine.shootDrag 120,545,0,56
-        shoot sidebar-drag-folder -glassine.shootDrag 120,545,0,-52 ;;
+  # "Glass and paper" is the first row of Essays, at about y=630 from the top
+  # of a 1200×860 window (rows are 30 points and 2 apart); two rows down, and
+  # up onto the Daily folder row.
+  drag) shoot sidebar-drag -glassine.shootDrag 120,630,0,64
+        shoot sidebar-drag-folder -glassine.shootDrag 120,630,0,-65 ;;
   *) echo "usage: $0 [all|drag]"; exit 1 ;;
 esac

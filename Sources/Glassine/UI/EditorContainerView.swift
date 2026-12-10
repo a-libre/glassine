@@ -179,7 +179,7 @@ struct FooterBar: View {
         .animation(.easeInOut(duration: 0.15), value: state.transientNotice)
         .animation(.spring(response: 0.3, dampingFraction: 0.6), value: state.settings.data.floatOnTop)
         .animation(.spring(response: 0.3, dampingFraction: 0.7), value: document.saveState)
-        .font(.system(size: 11, weight: .regular, design: .rounded))
+        .font(Chrome.detail)
         .foregroundStyle(theme.text.color.opacity(0.45))
         .padding(.horizontal, 16)
         .padding(.bottom, 10)

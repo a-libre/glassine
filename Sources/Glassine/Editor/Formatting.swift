@@ -43,6 +43,14 @@ extension GlassineTextView {
         return LineParts(indent: indent, head: head, kind: kind, checked: group(5).lowercased() == "x", content: content)
     }
 
+    /// How much of a line is its own marker — the indent, a heading's
+    /// hashes, a quote's mark, a list's bullet or number, a task's box —
+    /// before its words begin. An inline mark goes after it.
+    static func blockHeadLength(of line: String) -> Int {
+        guard let m = partsRx.firstMatch(in: line, options: [], range: NSRange(location: 0, length: line.nsLength)) else { return 0 }
+        return m.range(at: 6).location
+    }
+
     /// Makes every paragraph the selection touches into `kind`, in one undoable
     /// edit. Asking for what they all already are turns them back into plain
     /// text. A selection stays over the same words afterwards, so the bar can
@@ -226,7 +234,7 @@ private struct FormatButton: View {
                 if let symbol = action.symbol {
                     Image(systemName: symbol).font(.system(size: 11.5, weight: .medium))
                 } else {
-                    Text(action.glyph).font(.system(size: 10.5, weight: .bold, design: .rounded))
+                    Text(action.glyph).font(Chrome.text(10.5, .bold))
                 }
             }
             .frame(width: 26, height: 24)
@@ -329,8 +337,8 @@ struct SlashMenu: View {
     let pick: (Int) -> Void
     let hover: (Int) -> Void
 
-    static let rowHeight: CGFloat = 28
-    static let width: CGFloat = 250
+    static let rowHeight: CGFloat = 30
+    static let width: CGFloat = 256
     static func height(for count: Int) -> CGFloat { CGFloat(min(count, 9)) * (rowHeight + 1) + 11 }
 
     var body: some View {
@@ -344,20 +352,20 @@ struct SlashMenu: View {
                                     if let symbol = item.symbol {
                                         Image(systemName: symbol).font(.system(size: 11.5, weight: .medium))
                                     } else {
-                                        Text(item.glyph).font(.system(size: 10, weight: .bold, design: .rounded))
+                                        Text(item.glyph).font(Chrome.text(10, .bold))
                                     }
                                 }
                                 .frame(width: 18)
                                 .opacity(0.8)
-                                Text(item.title).font(.system(size: 13))
+                                Text(item.title).font(Chrome.row)
                                 Spacer()
                                 Text(item.hint)
-                                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                                    .font(Chrome.mono(11, .medium))
                                     .opacity(0.4)
                             }
                             .padding(.horizontal, 10)
                             .frame(height: Self.rowHeight)
-                            .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .background(RoundedRectangle(cornerRadius: 7, style: .continuous)
                                 .fill(i == selection ? theme.accent.color.opacity(0.24) : Color.clear))
                             .contentShape(Rectangle())
                         }

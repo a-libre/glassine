@@ -49,7 +49,7 @@ struct SearchOverlay: View {
                     .contentShape(Rectangle())
                     .onTapGesture { state.hideSearch() }
 
-                bar
+                bar(radius: home && hasOrigin ? Chrome.fieldRadius : 14)
                     .frame(width: home ? (hasOrigin ? origin.width : 460) : 460,
                            height: home ? (hasOrigin ? origin.height : 46) : 46)
                     .position(home ? start : target)
@@ -77,21 +77,21 @@ struct SearchOverlay: View {
         .ignoresSafeArea()
     }
 
-    private var bar: some View {
+    private func bar(radius: CGFloat) -> some View {
         HStack(spacing: 9) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 14, weight: .medium))
                 .opacity(0.5)
             TextField("Search everything", text: $state.searchText)
                 .textFieldStyle(.plain)
-                .font(.system(size: 15))
+                .font(Chrome.text(15))
                 .focused($focused)
                 .onSubmit {
                     if let doc = state.filteredDocuments?.first { state.open(doc, fromCard: true) }
                 }
             if !state.searchText.trimmingCharacters(in: .whitespaces).isEmpty, let n = state.filteredDocuments?.count {
                 Text("\(n)")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .font(Chrome.detail)
                     .monospacedDigit()
                     .opacity(0.45)
             }
@@ -105,15 +105,15 @@ struct SearchOverlay: View {
                 theme.tint.color.opacity(theme.isDark ? 0.35 : 0.5)
             }
         )
-        .clipShape(Capsule())
-        .overlay(Capsule().strokeBorder(theme.text.color.opacity(theme.isDark ? 0.14 : 0.1), lineWidth: 1))
+        .clipShape(Chrome.control(radius))
+        .overlay(Chrome.control(radius).strokeBorder(theme.text.color.opacity(theme.isDark ? 0.14 : 0.1), lineWidth: 1))
         .shadow(color: .black.opacity(theme.isDark ? 0.4 : 0.15), radius: 22, y: 8)
         .foregroundStyle(theme.text.color)
     }
 
     private func keycap(_ label: String) -> some View {
         Text(label)
-            .font(.system(size: 10, weight: .medium, design: .rounded))
+            .font(Chrome.text(10, .medium))
             .padding(.horizontal, 5)
             .padding(.vertical, 2)
             .background(RoundedRectangle(cornerRadius: 4).fill(theme.text.color.opacity(0.08)))
@@ -151,7 +151,7 @@ struct CommandBar: View {
                     .opacity(0.5)
                 TextField("Type a command", text: $state.commandQuery)
                     .textFieldStyle(.plain)
-                    .font(.system(size: 15))
+                    .font(Chrome.text(15))
                     .focused($focused)
             }
             .padding(.horizontal, 15)
@@ -169,19 +169,19 @@ struct CommandBar: View {
                             } label: {
                                 HStack(spacing: 8) {
                                     Text(cmd.title)
-                                        .font(.system(size: 13))
+                                        .font(Chrome.row)
                                     Spacer()
                                     if let keys = cmd.keys {
                                         Text(keys)
-                                            .font(.system(size: 11, weight: .medium, design: .rounded))
+                                            .font(Chrome.detail)
                                             .opacity(0.45)
                                     }
                                 }
                                 .padding(.horizontal, 12)
-                                .frame(height: 32)
+                                .frame(height: 33)
                                 .background {
                                     if i == state.commandSelection {
-                                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                        RoundedRectangle(cornerRadius: Chrome.rowRadius, style: .continuous)
                                             .fill(theme.accent.color.opacity(0.24))
                                             .matchedGeometryEffect(id: "highlight", in: highlight)
                                     }
@@ -193,7 +193,7 @@ struct CommandBar: View {
                         }
                         if state.filteredCommands.isEmpty {
                             Text("Nothing matches")
-                                .font(.system(size: 12))
+                                .font(Chrome.text(12.5))
                                 .opacity(0.4)
                                 .padding(14)
                         }

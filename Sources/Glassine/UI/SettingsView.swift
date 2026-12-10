@@ -164,19 +164,18 @@ struct SettingsOverlay: View {
             VStack(alignment: .leading, spacing: 2) {
                 ForEach(showing.indices, id: \.self) { i in
                     if !showing[i].panes.isEmpty {
-                        Text(showing[i].title.uppercased())
-                            .font(.system(size: 10, weight: .semibold))
-                            .kerning(0.7)
-                            .opacity(0.4)
-                            .padding(.leading, 8)
-                            .padding(.top, i == 0 ? 4 : 12)
+                        Text(showing[i].title)
+                            .font(Chrome.text(11.5))
+                            .opacity(0.45)
+                            .padding(.leading, 9)
+                            .padding(.top, i == 0 ? 4 : 14)
                             .padding(.bottom, 4)
                         ForEach(showing[i].panes) { railRow($0) }
                     }
                 }
                 if !anything {
                     Text("Nothing here for “\(query)”")
-                        .font(.system(size: 11.5))
+                        .font(Chrome.text(12))
                         .opacity(0.45)
                         .padding(8)
                         .fixedSize(horizontal: false, vertical: true)
@@ -205,7 +204,7 @@ struct SettingsOverlay: View {
                 .opacity(0.45)
             TextField("Find a setting", text: $state.settingsQuery)
                 .textFieldStyle(.plain)
-                .font(.system(size: 12))
+                .font(Chrome.text(12.5))
                 .focused($searchFocused)
             if !state.settingsQuery.isEmpty {
                 Button {
@@ -219,9 +218,9 @@ struct SettingsOverlay: View {
             }
         }
         .padding(.horizontal, 9)
-        .frame(height: 26)
-        .background(Capsule().fill(theme.text.color.opacity(theme.isDark ? 0.08 : 0.06)))
-        .overlay(Capsule().strokeBorder(theme.text.color.opacity(searchFocused ? 0.2 : 0.08), lineWidth: 1))
+        .frame(height: 28)
+        .background(Chrome.control().fill(theme.text.color.opacity(theme.isDark ? 0.07 : 0.05)))
+        .overlay(Chrome.control().strokeBorder(theme.text.color.opacity(searchFocused ? 0.2 : 0.07), lineWidth: 1))
         .animation(.easeOut(duration: 0.15), value: searchFocused)
     }
 
@@ -230,22 +229,22 @@ struct SettingsOverlay: View {
         return Button {
             withAnimation(.spring(response: 0.32, dampingFraction: 0.85)) { state.settingsTab = pane.index }
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: 9) {
                 Image(systemName: pane.icon)
-                    .font(.system(size: 12, weight: .medium))
-                    .frame(width: 18)
-                    .opacity(selected ? 0.95 : 0.55)
+                    .font(.system(size: 13))
+                    .frame(width: 20)
+                    .opacity(selected ? 0.95 : 0.6)
                 Text(pane.label)
-                    .font(.system(size: 12.5, weight: selected ? .medium : .regular))
-                    .opacity(selected ? 1 : 0.72)
+                    .font(Chrome.text(13))
+                    .opacity(selected ? 1 : 0.8)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 8)
-            .frame(height: 27)
+            .padding(.horizontal, 9)
+            .frame(height: 29)
             .background {
                 if selected {
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(theme.text.color.opacity(theme.isDark ? 0.13 : 0.10))
+                    RoundedRectangle(cornerRadius: Chrome.rowRadius, style: .continuous)
+                        .fill(theme.text.color.opacity(theme.isDark ? 0.12 : 0.09))
                         .matchedGeometryEffect(id: "selection", in: railSpace)
                 }
             }
@@ -266,11 +265,11 @@ struct SettingsOverlay: View {
     private func hint(_ keys: String, _ what: String) -> some View {
         HStack(spacing: 6) {
             Text(keys)
-                .font(.system(size: 9.5, weight: .medium, design: .rounded))
+                .font(Chrome.text(9.5, .medium))
                 .padding(.horizontal, 4)
                 .frame(height: 15)
                 .background(RoundedRectangle(cornerRadius: 3.5).fill(theme.text.color.opacity(0.1)))
-            Text(what).font(.system(size: 10.5))
+            Text(what).font(Chrome.text(11))
         }
     }
 
@@ -281,9 +280,9 @@ struct SettingsOverlay: View {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(tab.label)
-                        .font(.system(size: 20, weight: .semibold, design: .rounded))
+                        .font(Chrome.title(24))
                     Text(tab.subtitle)
-                        .font(.system(size: 12))
+                        .font(Chrome.text(12))
                         .opacity(0.55)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -383,11 +382,11 @@ private struct PanelNote: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 11))
+            .font(Chrome.detail)
             .opacity(0.55)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 13)
             .padding(.vertical, 9)
     }
 }
@@ -410,14 +409,14 @@ private struct LinkRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                Text(title).font(.system(size: 13))
-                Text(detail).font(.system(size: 11)).opacity(0.5)
+                Text(title).font(Chrome.row)
+                Text(detail).font(Chrome.detail).opacity(0.5)
                 Spacer(minLength: 8)
                 Image(systemName: "arrow.up.forward")
                     .font(.system(size: 10, weight: .semibold))
                     .opacity(hovering ? 0.7 : 0.35)
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 13)
             .frame(height: 36)
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
@@ -454,12 +453,12 @@ private struct GlassTextField: View {
             }
         }
         .textFieldStyle(.plain)
-        .font(.system(size: 12.5))
+        .font(Chrome.text(12.5))
         .onSubmit { onSubmit?() }
         .padding(.horizontal, 9)
-        .frame(width: width, height: 24)
-        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(theme.text.color.opacity(theme.isDark ? 0.08 : 0.06)))
-        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(theme.text.color.opacity(0.1), lineWidth: 1))
+        .frame(width: width, height: 26)
+        .background(Chrome.control().fill(theme.text.color.opacity(theme.isDark ? 0.08 : 0.06)))
+        .overlay(Chrome.control().strokeBorder(theme.text.color.opacity(0.1), lineWidth: 1))
     }
 }
 
@@ -470,7 +469,7 @@ private struct LockedNote: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "lock").font(.system(size: 11)).opacity(0.5)
-            Text(text).font(.system(size: 11.5)).opacity(0.6)
+            Text(text).font(Chrome.text(11.5)).opacity(0.6)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 4)
@@ -482,10 +481,8 @@ private func gridColumns(_ n: Int) -> [GridItem] {
 }
 
 private func groupLabel(_ text: String) -> some View {
-    Text(text.uppercased())
-        .font(.system(size: 10.5, weight: .semibold))
-        .kerning(0.6)
-        .opacity(0.45)
+    Text(text)
+        .chromeLabel()
         .padding(.leading, 4)
 }
 
@@ -506,7 +503,7 @@ struct LibrarySection: View {
                             .font(.system(size: 12, weight: .medium))
                             .opacity(0.6)
                         Text(state.library.displayPath)
-                            .font(.system(size: 11.5, design: .monospaced))
+                            .font(Chrome.mono(11.5))
                             .lineLimit(2)
                             .truncationMode(.middle)
                             .textSelection(.enabled)
@@ -517,7 +514,7 @@ struct LibrarySection: View {
                          : (Distribution.isSandboxed
                             ? "iCloud Drive is off, so the documents stay on this Mac. Turn on iCloud Drive in System Settings to sync them."
                             : "Not in iCloud Drive. Choose a folder inside iCloud Drive to sync the documents."))
-                        .font(.system(size: 11))
+                        .font(Chrome.text(11))
                         .opacity(0.55)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 8) {
@@ -555,7 +552,7 @@ struct LibrarySection: View {
                            caption: "Changes are written about half a second after you stop typing, and at least every few seconds while you type. Nothing to remember.",
                            keywords: "save") {
                     Text("Always on")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(Chrome.text(12, .medium))
                         .opacity(0.55)
                 }
             }
@@ -603,11 +600,11 @@ struct SyncPanel: View {
             }
             if let error {
                 Text(error)
-                    .font(.system(size: 11))
+                    .font(Chrome.text(11))
                     .foregroundStyle(Color(nsColor: .systemOrange))
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, 13)
                     .padding(.vertical, 8)
             }
         }
@@ -621,7 +618,7 @@ struct SyncPanel: View {
             SettingRow(theme: theme, title: "Repository", keywords: "github repository") {
                 HStack(spacing: 6) {
                     Text(sync.repository ?? "")
-                        .font(.system(size: 12, weight: .medium, design: .monospaced))
+                        .font(Chrome.mono(12, .medium))
                         .opacity(0.85)
                     Button {
                         if let repo = sync.repository, let url = URL(string: "https://github.com/\(repo)") { NSWorkspace.shared.open(url) }
@@ -636,7 +633,7 @@ struct SyncPanel: View {
                 HStack(spacing: 10) {
                     TimelineView(.periodic(from: .now, by: 5)) { _ in
                         Text(sync.statusText)
-                            .font(.system(size: 11.5))
+                            .font(Chrome.text(11.5))
                             .foregroundStyle(statusColour)
                             .lineLimit(2)
                             .multilineTextAlignment(.trailing)
@@ -680,7 +677,7 @@ struct SyncPanel: View {
     private var choose: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Sign in on github.com with a code Glassine shows you, or paste a token you made there.")
-                .font(.system(size: 11.5)).opacity(0.7)
+                .font(Chrome.text(11.5)).opacity(0.7)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 Button("Sign in with GitHub", action: signIn)
@@ -707,7 +704,7 @@ struct SyncPanel: View {
             HStack(spacing: 8) {
                 if busy {
                     ProgressView().controlSize(.small)
-                    Text("Checking with GitHub…").font(.system(size: 11.5)).opacity(0.6)
+                    Text("Checking with GitHub…").font(Chrome.text(11.5)).opacity(0.6)
                 } else {
                     Button("Connect", action: connectWithToken)
                         .buttonStyle(GlassButtonStyle(theme: theme, prominent: true))
@@ -734,11 +731,11 @@ struct SyncPanel: View {
     private var codeStep: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Enter this code on github.com — it is on your clipboard, and the page is open:")
-                .font(.system(size: 11.5)).opacity(0.7)
+                .font(Chrome.text(11.5)).opacity(0.7)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 12) {
                 Text(code?.userCode ?? "")
-                    .font(.system(size: 22, weight: .semibold, design: .monospaced))
+                    .font(Chrome.mono(22, .semibold))
                     .kerning(2)
                     .textSelection(.enabled)
                 Button("Open github.com") { if let url = code?.verificationURL { NSWorkspace.shared.open(url) } }
@@ -747,7 +744,7 @@ struct SyncPanel: View {
                     .buttonStyle(GlassButtonStyle(theme: theme))
                 Spacer()
                 ProgressView().controlSize(.small)
-                Text("Waiting…").font(.system(size: 11.5)).opacity(0.6)
+                Text("Waiting…").font(Chrome.text(11.5)).opacity(0.6)
                 Button("Cancel") { signInTask?.cancel(); step = .summary }
                     .buttonStyle(GlassButtonStyle(theme: theme))
             }
@@ -762,7 +759,7 @@ struct SyncPanel: View {
                 SettingRow(theme: theme, title: "One of yours") {
                     HStack(spacing: 8) {
                         GlassMenu(theme: theme) {
-                            Text(chosenRepo.isEmpty ? "Choose…" : chosenRepo).font(.system(size: 12)).lineLimit(1).frame(maxWidth: 220)
+                            Text(chosenRepo.isEmpty ? "Choose…" : chosenRepo).font(Chrome.text(12)).lineLimit(1).frame(maxWidth: 220)
                         } content: {
                             ForEach(repos, id: \.fullName) { r in
                                 Button(r.isPrivate ? r.fullName : "\(r.fullName) (public)") { chosenRepo = r.fullName }
@@ -786,7 +783,7 @@ struct SyncPanel: View {
             HStack {
                 if busy {
                     ProgressView().controlSize(.small)
-                    Text(making ? "Making it…" : "Connecting…").font(.system(size: 11.5)).opacity(0.6)
+                    Text(making ? "Making it…" : "Connecting…").font(Chrome.text(11.5)).opacity(0.6)
                 }
                 Spacer()
                 Button("Cancel") { step = .summary; error = nil }
@@ -1014,17 +1011,17 @@ struct CaretSection: View {
                 form.slider("Width", \.caretWidth, range: 1...4, step: 0.5, format: "%.1f pt", keywords: "thick thin")
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text("Shape").font(.system(size: 13))
+                        Text("Shape").font(Chrome.row)
                         Spacer()
                         Text(data.caretShape.blurb)
-                            .font(.system(size: 11))
+                            .font(Chrome.text(11))
                             .opacity(0.55)
                             .lineLimit(1)
                             .truncationMode(.tail)
                     }
                     CaretShapePicker(shape: form.binding(\.caretShape), color: Color(nsColor: theme.caretColor), accent: theme.accent.color)
                 }
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 13)
                 .padding(.vertical, 10)
             }
 
@@ -1223,7 +1220,7 @@ struct LookSection: View {
                 if let current {
                     Circle().fill(state.themes.theme(id: current.themeID).accent.color).frame(width: 7, height: 7)
                 }
-                Text(current?.name ?? "—").font(.system(size: 12))
+                Text(current?.name ?? "—").font(Chrome.text(12))
             }
         } content: {
             ForEach(options) { l in
@@ -1294,7 +1291,7 @@ struct LookEditor: View {
                 SettingsPanel(theme: theme, title: "Name") {
                     SettingRow(theme: theme, title: "Name") {
                         if locked || look == nil {
-                            Text(look?.name ?? state.suggestedLookName).font(.system(size: 12.5)).opacity(0.7)
+                            Text(look?.name ?? state.suggestedLookName).font(Chrome.text(12.5)).opacity(0.7)
                         } else {
                             GlassTextField(theme: theme, placeholder: "Name", text: nameBinding)
                         }
@@ -1318,7 +1315,7 @@ struct LookEditor: View {
                     }
                     SettingRow(theme: theme, title: "Glass", keywords: "material blur soft deep sidebar thin frosted opaque") {
                         GlassMenu(theme: theme) {
-                            Text(theme.material.label).font(.system(size: 12))
+                            Text(theme.material.label).font(Chrome.text(12))
                         } content: {
                             ForEach(GlassMaterial.allCases) { m in
                                 Button(m.label) { themeBinding(\.material).wrappedValue = m }
@@ -1387,7 +1384,7 @@ struct LookEditor: View {
                             .buttonStyle(.plain)
                             .help("Remove this colour")
                         } else {
-                            Text(i == 0 ? "ground" : " ").font(.system(size: 9)).opacity(0.45)
+                            Text(i == 0 ? "ground" : " ").font(Chrome.text(9)).opacity(0.45)
                         }
                     }
                 }
@@ -1408,7 +1405,7 @@ struct LookEditor: View {
                 Spacer()
             }
             Text("Three to five, all on screen at once: the folds run round them in this order. Hue and saturation are what count — the page sets the lightness, deep under a dark page and pale under a light one. The first colour also tints the ground.")
-                .font(.system(size: 11))
+                .font(Chrome.text(11))
                 .opacity(0.55)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -1437,12 +1434,12 @@ struct AboutSection: View {
                     .frame(width: 60, height: 60)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Glassine")
-                        .font(.system(size: 19, weight: .semibold, design: .rounded))
+                        .font(Chrome.title(24))
                     Text("Version \(Distribution.version) (\(build)) · \(Distribution.channel)")
-                        .font(.system(size: 12))
+                        .font(Chrome.text(12))
                         .opacity(0.55)
                     Text("A quiet place to write Markdown.")
-                        .font(.system(size: 12))
+                        .font(Chrome.text(12))
                         .opacity(0.55)
                 }
             }

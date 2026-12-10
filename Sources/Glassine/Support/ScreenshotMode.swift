@@ -312,6 +312,22 @@ enum ScreenshotMode {
             }
         case "cmd": app.availableCommands.first(where: { $0.id == arg })?.action()
         case "task": GlassineTextView.current?.toggleTask(ordinal: Int(arg) ?? 0)
+        case "mark":
+            // An inline mark put on the selection or taken off it, as its key
+            // does: "mark:italic". What the text and the selection came to
+            // goes to log.txt, for tests/marks.sh.
+            guard let editor = GlassineTextView.current else { return }
+            switch arg {
+            case "bold": editor.markdownBold(nil)
+            case "italic": editor.markdownItalic(nil)
+            case "code": editor.markdownCode(nil)
+            case "strike": editor.markdownStrike(nil)
+            case "chip": editor.markdownChip(nil)
+            default: break
+            }
+            let sel = editor.selectedRange()
+            note("marked \(arg): selection \(sel.location),\(sel.length) \((editor.string as NSString).substring(with: sel).debugDescription)")
+        case "save": app.document?.saveNow()
         case "select":
             let parts = arg.split(separator: ",").compactMap { Int($0) }
             if parts.count == 2 { GlassineTextView.current?.setSelectedRange(NSRange(location: parts[0], length: parts[1])) }
@@ -380,6 +396,9 @@ enum ScreenshotMode {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35 + 0.06 * Double(i)) { app.searchText.append(ch) }
             }
         case "settings": app.showingSettings = true
+        case "commandbar": app.commandQuery = arg; app.showingCommandBar = true
+        case "shortcuts": app.showingShortcuts = true
+        case "newfolder": app.promptNewFolder(in: arg)
         default: break
         }
     }
