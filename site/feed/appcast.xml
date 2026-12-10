@@ -3,6 +3,19 @@
     <channel>
         <title>Glassine</title>
         <item>
+            <title>0.2.31</title>
+            <pubDate>Wed, 09 Dec 2026 19:31:01 -0800</pubDate>
+            <link>https://glassine.ink</link>
+            <sparkle:version>54</sparkle:version>
+            <sparkle:shortVersionString>0.2.31</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description><![CDATA[<h2>Glassine 0.2.31</h2>
+<p>What changed is in the <a href="https://docs.glassine.ink/about/changelog">changelog</a>.</p>
+]]></description>
+            <enclosure url="https://github.com/a-libre/glassine/releases/download/v0.2.31/Glassine-0.2.31.dmg" length="7182854" type="application/octet-stream" sparkle:edSignature="ZtESZEZOdLvOszkjCNfwlHyqptPv2fOtaO+xhzOmIRj7ZMD6ptivAYZ/dIqkDLWGI09H5k4Oj3TXBNJWNUCLAQ=="/>
+        </item>
+        <item>
             <title>0.2.30</title>
             <pubDate>Mon, 02 Nov 2026 21:31:49 -0800</pubDate>
             <link>https://glassine.ink</link>
@@ -27,19 +40,6 @@
 <p>What changed is in the <a href="https://docs.glassine.ink/about/changelog">changelog</a>.</p>
 ]]></description>
             <enclosure url="https://github.com/a-libre/glassine/releases/download/v0.2.29/Glassine-0.2.29.dmg" length="7012169" type="application/octet-stream" sparkle:edSignature="okNRW1J9uGbsyzGwh7l52DGm/huXTChln/u6/aJRJh0fEkWVIvj1sVUSXOZX1cNQGszuXQ/Ral7g2x+1gT/YAw=="/>
-        </item>
-        <item>
-            <title>0.2.28</title>
-            <pubDate>Sat, 17 Oct 2026 16:17:58 -0700</pubDate>
-            <link>https://glassine.ink</link>
-            <sparkle:version>47</sparkle:version>
-            <sparkle:shortVersionString>0.2.28</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description><![CDATA[<h2>Glassine 0.2.28</h2>
-<p>What changed is in the <a href="https://docs.glassine.ink/about/changelog">changelog</a>.</p>
-]]></description>
-            <enclosure url="https://github.com/a-libre/glassine/releases/download/v0.2.28/Glassine-0.2.28.dmg" length="7314108" type="application/octet-stream" sparkle:edSignature="F4gh0rD4OcEHcf60TpSeU2Sc8+D+f2h5NnDj1QtZhgtup13PTjf7JgIYqaGoSUXr60bdWCpH6WjisJmY408NBg=="/>
         </item>
     </channel>
 </rss>
