@@ -25,8 +25,16 @@ Native Swift (SwiftUI + AppKit), one dependency — Sparkle, for the direct down
     <td><img src="docs/screenshots/daily.jpg" alt="Timelapse: today's note in front, earlier days receding behind it"></td>
   </tr>
   <tr>
+    <td><img src="docs/screenshots/editor.jpg" alt="The editor with the sidebar open: the month as a calendar, the library under it, an essay on the page"></td>
+    <td><img src="docs/screenshots/pages.jpg" alt="The open pages fanned out across the page as cards, the one before highlighted at the middle"></td>
+  </tr>
+  <tr>
     <td><img src="docs/screenshots/writing.jpg" alt="The formatting bar over a selection, chips in capsules and a rule, with the Markdown syntax hidden"></td>
     <td><img src="docs/screenshots/slash.jpg" alt="The slash menu open under the caret"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/tables.jpg" alt="Two pipe tables drawn as tables in the editor: ruled, the header on a faint fill, a long cell wrapped under itself"></td>
+    <td><img src="docs/screenshots/images.jpg" alt="A picture on the page, scaled to the column, its caption under it"></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/caret.jpg" alt="Settings, the Caret section, a caret gliding along a line of specimen text"></td>
@@ -34,7 +42,7 @@ Native Swift (SwiftUI + AppKit), one dependency — Sparkle, for the direct down
   </tr>
 </table>
 
-Focus mode and Review; All Documents and Timelapse; the formatting bar with the syntax hidden, and the slash menu; Settings, and sync with GitHub.
+Focus mode and Review; All Documents and Timelapse; the sidebar, and the open pages fanned out; the formatting bar with the syntax hidden, and the slash menu; a table and a picture on the page; Settings, and sync with GitHub.
 
 There's an older [45-second walkthrough](docs/demo.mp4), from the app's first weeks, of the editor, Review mode and the All Documents mosaic as well, and the full manual is at [docs.glassine.ink](https://docs.glassine.ink).
 
@@ -211,7 +219,7 @@ Headings are centered by default, in the editor and in Review alike; Settings �
 
 Settings → Look → Appearance can follow the system: pick one light look and one dark look and Glassine switches with macOS. Otherwise the chosen look stays put.
 
-![Glassine in the Paper theme: a launch checklist on light glass](docs/screenshots/light.jpg)
+![Glassine in the Linen look: a launch checklist on a light page](docs/screenshots/light.jpg)
 
 ## Dates
 
@@ -247,7 +255,7 @@ Sources/Glassine/
 Resources/    Info.plist, icon (make_icon.py draws it), entitlements for each build flavor
 docs/appstore/  the store listing, a showcase library, and the script that takes the screenshots
 docs/site/    the documentation site (Mintlify): docs.json plus one .mdx per page
-site/         glassine.ink, the one-page site (static HTML, served by Vercel; vercel.json holds the redirects; api/appcast.js serves feed/appcast.xml and counts the update checks; screenshots.sh takes its pictures, the README's and the manual's)
+site/         glassine.ink, the one-page site (static HTML, served by Vercel; vercel.json holds the redirects; api/appcast.js serves feed/appcast.xml and counts the update checks; screenshots.sh takes the README's and the manual's pictures; the landing page's own are taken by hand in Glassine Demo and brought in by from-store-shots.sh)
 tests/        synctest.sh (the merge, with no network), shot-views.sh (the Timelapse in both scopes, a day's wall, the fanned pages, Settings → Look, the tour's steps, the command bar, the shortcut sheet, a prompt), shot-syntax.sh (the editor with the Markdown shown and hidden, tables, emphasis), shot-sidebar.sh (the calendar and a row carried through the tree, on a temp library), shot-toggle.sh (the sidebar shown and hidden in quick succession over a long document), shot-review.sh (one document in every Review style, light and dark, and contact sheets of them), shot-images.sh (a picture on the page, pasted, hidden-syntax, on a card and in Review; pasteboard-image.swift puts one on the clipboard), pastetest.sh (what a paste of HTML or RTF becomes, with no app), keys.sh (real key presses sent to a scratch copy: the fanned pages, ⌘W), emphasis.sh (the pairing of * and _, with no app), marks.sh (⌘B, ⌘I and the other inline marks, driven through the app over a page of selections)
 build.sh      assembles and signs Glassine.app (--appstore for the sandboxed flavor, --demo for Glassine Demo.app: sample pages for a library, for pictures and recordings)
 release.sh    notarized .dmg for direct download;  appstore.sh  signed .pkg for the Mac App Store

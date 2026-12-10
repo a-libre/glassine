@@ -15,6 +15,10 @@ A table is written the way Markdown writes one, and the file keeps every pipe an
 
 The editor shows it as a table: a border with rounded corners, a line under every row and at every column, the header in the bold weight on a faint fill, and a little room round every cell's words. Each column is as wide as its widest cell, whatever the font — the narrower cells are padded to fit, so the columns line up in Helvetica as they would in a monospace face. Nothing is drawn from the file's own marks and nothing is added to it: the pipes and the separator's dashes are laid out but never shown, and move the caret through a row and every character is still there.
 
+<Frame>
+  <img src="/images/tables.jpg" alt="Two pipe tables in the editor, drawn as tables: a border, a line at every row and column, the header on a faint fill, and a long cell wrapped under itself" />
+</Frame>
+
 A table is never wider than the page. When its columns would be, the widest are narrowed first, together, and a cell longer than its column wraps under it — a key on the left, a paragraph on the right, the way a sheet of practicalities reads — with the row's lines running the full height of the wrapped cell. A long cell in a column that is not the last wraps the same way, and the cells after it in that row follow on its last line rather than sitting in their columns; the grid leaves those columns open for that row. Narrow the window and the table narrows with it.
 
 A column's alignment comes from the separator, as it does everywhere: `---` or `:---` for left, `---:` for right (numbers, usually), `:---:` for centre. Bold, italics, links, chips and dates work inside a cell as they do anywhere, and a cell can be empty.
